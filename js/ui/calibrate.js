@@ -23,6 +23,44 @@ function clickSong() {
   };
 }
 
+/** Failure heading and advice for a calibration result, chosen by the engine's `reason`. */
+export function failCopy(res, auto) {
+  const total = res?.total || 8;
+  const heard = Number.isFinite(res?.heard) ? res.heard : null;
+  switch (res?.reason) {
+    case 'no-input':
+      return {
+        title: 'The microphone isn’t sending any sound',
+        text: 'The app got nothing at all from the mic. Open Input settings, pick the right input, press “Test input” and check the bar moves when you clap. Then try again.',
+      };
+    case 'not-heard':
+      return {
+        title: 'We couldn’t hear the clicks clearly',
+        text: `${heard ? `We heard ${heard} of the ${total} clicks. ` : ''}Usually the volume is too low, headphones are plugged in, or the room is noisy. Turn it up and try again, or do it by hand.`,
+      };
+    case 'too-few':
+      return {
+        title: 'We missed most of your claps',
+        text: `${heard != null ? `We heard ${heard} of the ${total}. ` : ''}Clap or strum a little louder, close to the mic, once on every click.`,
+      };
+    case 'inconsistent':
+      return auto
+        ? {
+          title: 'The clicks didn’t come back at a steady delay',
+          text: 'This can happen with Bluetooth speakers or a noisy room. Keep the room quiet and try again, or do it by hand.',
+        }
+        : {
+          title: 'That didn’t give a steady reading',
+          text: 'Try to hit each click as evenly as you can — a sharp clap or a muted strum works best.',
+        };
+    default:
+      return {
+        title: 'The test didn’t finish',
+        text: 'Something stopped the measurement. Try again — if it keeps happening, reload the page.',
+      };
+  }
+}
+
 export async function mount(el, { app, alive }) {
   const hub = app.audio;
   const body = h('div', { class: 'calib-body' });
@@ -111,12 +149,14 @@ export async function mount(el, { app, alive }) {
       return;
     }
     const auto = method === 'auto';
+    const { title, text } = failCopy(res, auto);
+    const noInput = res?.reason === 'no-input';
     clear(body).append(h('div', { class: 'calib-result fail' },
       icon('warn', 'xl'),
-      h('h3', null, auto ? 'We couldn’t hear the clicks clearly' : 'That didn’t give a steady reading'),
-      h('p', null, auto
-        ? 'Usually the volume is too low, headphones are plugged in, or the room is noisy. Turn it up and try again, or do it by hand.'
-        : 'Try to hit each click as evenly as you can — a sharp clap or a muted strum works best.'),
+      h('h3', null, title),
+      h('p', null, text),
+      noInput && meter ? h('div', { class: 'calib-meter' }, meter.el, h('p', { class: 'hint' }, 'This bar should move when you clap or play.')) : null,
+      noInput ? h('a', { class: 'btn ghost', href: '#/settings' }, icon('mic'), 'Open Input settings') : null,
       h('div', { class: 'row gap center' },
         h('button', { class: 'btn primary', type: 'button', onclick: auto ? runAuto : runManual }, icon('restart'), 'Try again'),
         auto ? h('button', { class: 'btn ghost', type: 'button', onclick: manualStep }, 'Do it by hand') : h('button', { class: 'btn ghost', type: 'button', onclick: step1 }, 'Back')),

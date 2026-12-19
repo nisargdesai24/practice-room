@@ -90,11 +90,12 @@ export function fmtTime(sec) {
 export function fmtInt(n) {
   try { return Math.round(n).toLocaleString('en-IN'); } catch { return String(Math.round(n)); }
 }
-/** accuracy may come as 0..1 or 0..100 depending on the producer; show a whole percent */
+/** accuracy may come as 0..1 or 0..100 depending on the producer; show a whole percent.
+ *  Rounded down, so the number shown always agrees with the stars (89.7 % shows 89, not 90 = 3 stars). */
 export function pct(acc) {
   if (!Number.isFinite(acc)) return 0;
   const v = acc > 1.0001 ? acc : acc * 100;
-  return Math.max(0, Math.min(100, Math.round(v)));
+  return Math.max(0, Math.min(100, Math.floor(v + 1e-6)));
 }
 export function frac(acc) {
   if (!Number.isFinite(acc)) return 0;

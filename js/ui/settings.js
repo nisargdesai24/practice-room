@@ -38,7 +38,8 @@ export async function mount(el, { app, alive }) {
     const want = getSettings().deviceId;
     if (want && !named.some((d) => d.deviceId === want)) deviceSel.append(h('option', { value: want }, 'Saved input (not connected)'));
     deviceSel.value = want || '';
-    const unlabeled = named.length && named.every((d) => !d.label);
+    // before the microphone is allowed, browsers list devices without names (or only a blank placeholder)
+    const unlabeled = !named.length || named.every((d) => !d.label);
     deviceHint.textContent = !inputs.length
       ? 'No inputs listed yet. Press “Test input” and allow the microphone to see them.'
       : unlabeled ? 'Names appear after you allow the microphone (press “Test input”).' : 'Audio interfaces and USB mics show up here when connected.';
@@ -73,9 +74,16 @@ export async function mount(el, { app, alive }) {
 
   // ---------- tuning reference ----------
   const a4Input = h('input', { type: 'number', class: 'num', min: 415, max: 466, step: 1, value: s.a4, inputmode: 'numeric', 'aria-label': 'A4 reference in hertz',
-    onchange: (e) => setA4(Number(e.target.value)) });
-  function setA4(v) {
-    if (!Number.isFinite(v)) v = 440;
+    onchange: (e) => setA4(e.target.value) });
+  function setA4(raw) {
+    // empty means the standard 440; anything outside 415..466 is refused (it was silently clamped, so a typo
+    // like 4400 set 466 Hz and every note read a semitone off)
+    const v = String(raw).trim() === '' ? 440 : Number(raw);
+    if (!Number.isFinite(v) || v < 415 || v > 466) {
+      toast('A4 must be between 415 and 466 Hz (440 is standard).', { kind: 'warn' });
+      a4Input.value = getSettings().a4;
+      return;
+    }
     const next = setSettings({ a4: Math.round(v) });
     a4Input.value = next.a4;
     hub.configure();
@@ -89,6 +97,7 @@ export async function mount(el, { app, alive }) {
       const v = Number(raw);
       if (!Number.isFinite(v) || v < 0 || v > 1000) { toast('Latency must be between 0 and 1000 ms.', { kind: 'warn' }); latInput.value = getSettings().latencyMs ?? ''; return; }
       setSettings({ latencyMs: Math.round(v), latencyMethod: 'typed' });
+      latInput.value = getSettings().latencyMs; // show what is kept (12.6 is saved as 13)
       latStatus();
     } });
   const latNote = h('span', { class: 'hint' });
@@ -120,7 +129,7 @@ export async function mount(el, { app, alive }) {
 
   let backend = 'indexeddb';
   try { backend = await importsBackend(); } catch { /* ignore */ }
-  const storageText = { indexeddb: 'Imported songs are kept in this browser’s database.', localstorage: 'Imported songs are kept in basic browser storage (limited space).', memory: 'Site storage is blocked — imported songs are lost when the tab closes.' }[backend];
+  const storageText = { indexeddb: 'Imported songs are kept in this browser’s database.', localstorage: 'Imported songs are kept in basic browser storage (limited space).', memory: 'Site storage is blocked — settings, scores and imported songs are lost when the tab closes.' }[backend];
 
   const opt = (key, label, hint) => toggle(s[key], (v) => { s = setSettings({ [key]: v }); }, { label, hint });
 

@@ -238,6 +238,9 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
 .sc-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 8px; color: var(--muted); font-size: 14px; font-weight: 650; }
 .files-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .files-head p { margin: 0; }
+.files .levels.pack + .levels.pack, .files .levels.pack + .pack-title { margin-top: 34px; }
+.pack-title { margin: 0 0 4px; font-size: 20px; }
+.files > .pack-title { margin-bottom: 14px; }
 
 /* ---------- song setup ---------- */
 .setup-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 18px; align-items: start; }
@@ -265,7 +268,7 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
   .start-row .btn.ghost { flex: none; }
 }
 .start-btn { flex: 1 1 200px; }
-.score-note { margin: 12px 0 0; }
+.score-note { margin: 12px 0 20px; }
 
 /* ---------- play ---------- */
 .view-play { position: fixed; inset: 0; z-index: 30; background: var(--bg); }
@@ -521,8 +524,9 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
-  .nav a span { display: none; }
-  .nav a { padding: 0 10px; }
+  /* header links (fix-2): a small word under each icon instead of icon only */
+  .nav { gap: 2px; }
+  .nav a { flex-direction: column; gap: 3px; padding: 4px 5px; border-radius: 12px; font-size: 11px; line-height: 1; min-width: 46px; }
   .brand-name { font-size: 17px; white-space: nowrap; }
   .page { padding-top: 20px; }
   /* library tabs share the full width instead of scrolling */
@@ -540,7 +544,8 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
   .il-row { flex-wrap: wrap; }
   .il-actions { width: 100%; }
 }
-@media (max-width: 380px) {
+/* header (fix-2): was 380px; the labelled header links need the room on portrait phones */
+@media (max-width: 440px) {
   .brand-name { display: none; }
 }
 /* phones in landscape: short screens */
@@ -590,13 +595,26 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
   .caption { font-size: 14px; }
 }
 @media (max-width: 600px) {
-  .speed-btn span { display: none; }
   .pt-input .meter { display: none; }
-  .pt-stat.accuracy { display: none; }
   .pt-tools { gap: 6px; }
 }
 @media (max-width: 420px) {
   .pt-name .pt-loop { display: none; }
+}
+/* play top bar, phone portrait ("Continue in portrait"): two rows that fit 390 px.
+   Row 1: pause, song title, speed (with its value), restart. Row 2: score / streak / accuracy, then Finish and the note we hear. */
+@media (max-width: 600px) {
+  .play-top { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
+  .play-top::after { content: ''; flex-basis: 100%; order: 3; }
+  .pt-tools { display: contents; }
+  .pt-title { flex: 1 1 0; min-width: 0; order: 1; }
+  .pt-name { display: block; } /* block, so a long title ends in "…" instead of being cut mid-letter */
+  .pt-name .pt-loop { margin-left: 6px; vertical-align: 1px; }
+  .speed-btn, .pt-tools > .tool-btn:not(.finish-btn) { order: 2; }
+  .speed-btn { gap: 4px; padding: 0 10px; }
+  .pt-stats { order: 4; flex: 1 1 auto; gap: 12px; margin-top: 6px; }
+  .pt-stat { min-width: 0; }
+  .finish-btn, .pt-input { order: 5; margin-top: 6px; }
 }
 
 @media (hover: none) {
@@ -607,3 +625,56 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .dots i { opacity: 0.8; }
 }
+
+/* ---------- fix-1: library, song setup, play, results (review round 1) ---------- */
+/* library: level goal line; the Start here / Continue card names its instrument */
+.level-goal { margin: -2px 0 10px; color: var(--muted); font-size: 15px; }
+.cc-label { display: inline-flex; align-items: center; gap: 6px; }
+.cc-label .ico { width: 15px; height: 15px; }
+/* library on narrow phones: one compact row per song (title, best, stars) instead of tall cards */
+@media (max-width: 600px) {
+  .levels .cards { gap: 8px; }
+  .levels .song-card { min-height: 0; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 2px; padding: 10px 14px; }
+  .levels .song-card .sc-top { grid-row: span 2; }
+  .levels .song-card .sc-bpm, .levels .song-card .sc-desc { display: none; }
+  .levels .song-card .sc-title { font-size: 17px; margin-top: 0; }
+  .levels .song-card .sc-foot { padding-top: 0; }
+}
+/* song setup: the link never leaves "s)" alone on a line; portrait phones get a landscape tip */
+.notice a { white-space: nowrap; }
+.landscape-hint { display: none; align-items: center; gap: 8px; }
+@media (orientation: portrait) and (max-width: 700px) { .landscape-hint { display: flex; } }
+/* short screens (phone landscape): Start sits at the top of the options instead of a sticky bar
+   that covered the Mode buttons (a tap on 'Wait for me' pressed Start) */
+@media (max-height: 520px) {
+  .setup-opts { display: flex; flex-direction: column; }
+  .setup-opts > .start-row { position: static; order: -1; margin: 0 0 14px; padding: 0; background: none; }
+  .setup-opts > .score-note { order: -1; margin: -6px 0 14px; }
+}
+/* play: keyboard hints only where there is a keyboard */
+@media (hover: none) and (pointer: coarse) { .hint.keys { display: none; } }
+/* play: the hint fades after a few seconds so notes passing under it stay visible */
+.caption { transition: opacity 0.6s ease; }
+.caption.faded { opacity: 0.3; }
+/* play: loop pass result at the top of the stage, away from the keys and strings */
+.pass-pill { position: absolute; z-index: 5; top: 12px; left: 50%; transform: translateX(-50%); padding: 8px 18px; border-radius: 999px; background: rgba(0, 0, 0, 0.7); border: 1px solid var(--line-2); font-weight: 800; font-size: 16px; white-space: nowrap; pointer-events: none; }
+/* play, guitar: the wait prompt sits under the lanes' middle, not over the next notes on the top string */
+.stage.guitar .wait-pill { top: auto; bottom: 10px; }
+.ov-note { margin: 4px 0 14px; }
+.ov-card > .ico.lg { color: var(--accent); }
+/* results: stars from a practice run are outlines, marked Practice */
+.res-stars.practice { display: grid; justify-items: center; gap: 4px; }
+.res-stars.practice .stars .on { color: transparent; filter: none; }
+.res-stars.practice .stars .on path { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.res-stars.practice .chip { font-size: 13px; }
+/* fix-1, import: phone landscape keeps the drop box small so the result row shows */
+@media (max-height: 500px) {
+  .dropzone { padding: 14px; gap: 4px; }
+  .dropzone .ico.xl, .dropzone .dz-formats { display: none; }
+}
+/* fix-1, microphone help: other browsers folded away under this browser's steps */
+.help-more { margin-top: 10px; }
+.help-more > summary { cursor: pointer; color: var(--muted); font-weight: 700; }
+.help-more > .help-grid { margin-top: 10px; }
+/* fix-1, tuner: banners appear above the card without pushing the page around */
+.banners.static { overflow-anchor: none; }

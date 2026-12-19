@@ -7,7 +7,7 @@ import { buildTargets, midiToName } from '../model.js';
 import { createHighway } from './highway.js';
 import { createPianoRoll } from './pianoroll.js';
 import { PracticeSession } from './session.js';
-import { startListening, micErrorPanel, silentBanner } from './mic-help.js';
+import { startListening, micErrorPanel } from './mic-help.js';
 import { songErrorView, speedLabel } from './setup.js';
 import { noteName } from './render-util.js';
 import { inputMeter } from './meter.js';
@@ -17,9 +17,10 @@ function nameOf(midi) {
   return noteName(midi);
 }
 
-function targetLabel(t) {
+function targetLabel(t, piano = false) {
   if (!t) return '';
-  if (t.kind === 'chord' && t.name) return t.name;
+  // a beginner on piano needs the keys, not just the chord name
+  if (t.kind === 'chord' && t.name) return piano && t.midis?.length ? `${t.name} (${t.midis.map(nameOf).join(' ')})` : t.name;
   if ((t.midis || []).length > 1) return t.midis.map(nameOf).join(' ');
   const n = nameOf(t.midis?.[0]);
   return t.string ? `${n} · string ${t.string}, fret ${t.fret}` : n;
@@ -71,11 +72,13 @@ export async function mount(el, { app, route, alive }) {
   $.countin = h('div', { class: 'countin', 'aria-live': 'assertive' });
   $.listen = h('div', { class: 'listen-pill', hidden: true }, h('span', { class: 'dots' }, h('i'), h('i'), h('i')), 'Listening…');
   $.wait = h('div', { class: 'wait-pill', hidden: true });
+  $.pass = h('div', { class: 'pass-pill', hidden: true, role: 'status' });
+  let passTimer = null;
   $.caption = h('div', { class: 'caption', hidden: true });
   $.banners = h('div', { class: 'banners' });
   $.overlay = h('div', { class: 'overlay-host' });
   $.speedPop = h('div', { class: 'speed-pop', hidden: true, role: 'dialog', 'aria-label': 'Speed' });
-  const stage = h('div', { class: `stage ${isPiano ? 'piano' : 'guitar'}${!isPiano && settings.leftHanded ? ' lefty' : ''}` }, canvas, $.caption, $.countin, $.listen, $.wait, $.banners, $.speedPop, $.overlay);
+  const stage = h('div', { class: `stage ${isPiano ? 'piano' : 'guitar'}${!isPiano && settings.leftHanded ? ' lefty' : ''}` }, canvas, $.caption, $.countin, $.listen, $.wait, $.pass, $.banners, $.speedPop, $.overlay);
   const root = h('div', { class: 'play', 'data-instrument': song.instrument }, top, stage);
   clear(el).append(root);
 
@@ -101,7 +104,11 @@ export async function mount(el, { app, route, alive }) {
     });
     s.on('pass', ({ passes }) => {
       const last = passes[passes.length - 1];
-      toast(`Loop pass ${passes.length}: ${pct(last.accuracy)} %`, { ms: 2200 });
+      // at the top of the stage, away from the keys and strings the next pass starts on
+      $.pass.textContent = `Loop pass ${passes.length}: ${pct(last.accuracy)} %`;
+      $.pass.hidden = false;
+      clearTimeout(passTimer);
+      passTimer = setTimeout(() => { $.pass.hidden = true; }, 2200);
       rend.reset();
     });
     s.on('ended', (summary) => onEnded(summary));
@@ -124,6 +131,9 @@ export async function mount(el, { app, route, alive }) {
         h('h2', null, song.title || id),
         h('p', null, message || 'Ready when you are. Tap Start and play along — the app listens through your microphone.'),
         btn,
+        h('div', { class: 'row gap center' },
+          h('a', { class: 'btn ghost', href: `#/song/${encodeURIComponent(id)}` }, icon('settings'), 'Song setup'),
+          h('a', { class: 'btn ghost', href: '#/home' }, icon('home'), 'Library')),
         h('p', { class: 'hint keys' }, 'Space: start / pause · R: restart · Esc: pause'))));
     btn.focus();
   }
@@ -136,8 +146,10 @@ export async function mount(el, { app, route, alive }) {
   }
 
   let starting = false;
+  let beginLater = null; // a start held back while the 'Turn your phone sideways' prompt covers the screen
   async function begin(fromTap) {
     if (starting) return;
+    if (rotateEl.isConnected) { beginLater = fromTap; return; }
     starting = true;
     try {
       if (!hub.sim) {
@@ -187,10 +199,11 @@ export async function mount(el, { app, route, alive }) {
     if (showMenu) pauseOverlay();
   }
 
-  function pauseOverlay() {
+  function pauseOverlay({ title = 'Paused', note = null } = {}) {
     const resumeBtn = h('button', { class: 'btn primary xl', type: 'button', onclick: () => resume() }, icon('play'), 'Resume');
-    showOverlay(h('div', { class: 'overlay center' }, h('div', { class: 'ov-card' },
-      h('h2', null, 'Paused'),
+    showOverlay(h('div', { class: 'overlay center scroll' }, h('div', { class: 'ov-card' },
+      h('h2', null, title),
+      note,
       h('div', { class: 'ov-actions' },
         resumeBtn,
         h('button', { class: 'btn ghost', type: 'button', onclick: () => restart() }, icon('restart'), 'Restart'),
@@ -201,6 +214,20 @@ export async function mount(el, { app, route, alive }) {
 
   function resume() {
     if (!paused) return;
+    // back from another app (iOS): the audio may be asleep. Wake it inside this tap, else ask for one.
+    if (hub.ctx && hub.ctx.state !== 'running') {
+      hub.resume().then((ok) => {
+        if (!alive() || !paused) return;
+        if (ok) resume();
+        else showOverlay(h('div', { class: 'overlay center' }, h('div', { class: 'ov-card' },
+          h('h2', null, 'Tap to start the sound'),
+          h('p', null, 'Your browser paused the sound while you were away. One tap brings it back.'),
+          h('button', { class: 'btn primary xl', type: 'button', onclick: () => resume() }, icon('play'), 'Continue'),
+          h('div', { class: 'row gap center' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => restart() }, icon('restart'), 'Restart')))));
+      });
+      return;
+    }
+    silentArmAt = performance.now();
     hideOverlay();
     // The transport rewinds and plays a count-in bar on resume (its numbers show via the beat
     // events). Only a song without a count-in gets a short visual 3-2-1 here instead.
@@ -224,7 +251,11 @@ export async function mount(el, { app, route, alive }) {
     rend.reset();
     lastShown = {};
     ended = false;
-    if (!hub.sim && !hub.running) { begin(true); return; }
+    if (!hub.sim && !hub.running) {
+      // asleep (back from another app) rather than gone: wake it inside this tap
+      if (hub.active && hub.ctx?.state !== 'closed' && await hub.resume()) { try { await session.restart(); } catch (e) { console.error(e); } return; }
+      begin(true); return;
+    }
     try { await session.restart(); } catch (e) { console.error(e); errorOverlay(Object.assign(e, { kind: e?.kind || 'failed' }), () => begin(true)); }
   }
 
@@ -265,11 +296,13 @@ export async function mount(el, { app, route, alive }) {
     const looped = !!setup.loop;
     let record = null;
     if (summary.total > 0 && !summary.partial) {
-      try { record = recordRun(id, { accuracy: summary.accuracy, stars: summary.stars, speed: session.speed, mode: session.mode, looped }); } catch (e) { console.error(e); }
+      // the slowest speed used in the run decides whether it counts (raising the speed at the end does not)
+      try { record = recordRun(id, { accuracy: summary.accuracy, stars: summary.stars, speed: session.runSpeed, mode: session.mode, looped }); } catch (e) { console.error(e); }
     }
-    const result = { songId: id, title: song.title || id, instrument: song.instrument, summary, record, setup: { speed: session.speed, mode: session.mode, loop: setup.loop }, at: Date.now() };
+    const result = { songId: id, title: song.title || id, instrument: song.instrument, summary, record, setup: { speed: session.runSpeed, mode: session.mode, loop: setup.loop }, at: Date.now() };
     app.setResult(result);
-    setTimeout(() => { if (alive()) app.navigate('results'); }, reducedMotion() ? 200 : 900);
+    // Results replaces Play in the history: Back from Results goes to the song page, not into the song again
+    setTimeout(() => { if (alive()) app.navigate('results', null, { replace: true }); }, reducedMotion() ? 200 : 900);
   }
 
   // ---------- frame loop ----------
@@ -277,11 +310,21 @@ export async function mount(el, { app, route, alive }) {
   let lastShown = {};
   let lastCount = null;
   let silentDismissed = false;
-  let silentShown = false;
+  let silentArmAt = 0;
+  let capAt = 0;
   let frameErr = false;
   const texts = Array.isArray(song.text) ? [...song.text].sort((a, b) => a.beat - b.beat) : [];
   const spb = 60 / song.bpm;
   const gate = settings.gateDb;
+  // how early (song seconds) the next note starts to count as "the one wanted" for the note readout
+  const DUE_EARLY_SEC = 0.25;
+  const WRONG_SHOW_MS = 120;
+  let wrongMidi = null, wrongSince = 0;
+  const lastTargetBefore = (t) => {
+    let r = null;
+    for (const x of session.allTargets || []) { if (x.t > t) break; r = x; }
+    return r;
+  };
 
   function showCount(n) {
     $.countin.textContent = String(n);
@@ -301,11 +344,21 @@ export async function mount(el, { app, route, alive }) {
       const det = session.detected();
       const pend = f.pending;
       let detected = null;
-      if (det && hub.level() > gate) {
+      // a single-pitch readout means nothing while a piano chord is due (it shows the lowest partial)
+      if (det && hub.level() > gate && !(isPiano && pend?.kind === 'chord')) {
         const m = Math.round(det.midi);
-        const tm = pend?.midis || [];
-        const match = tm.some((x) => (settings.octaveLenient ? (x - m) % 12 === 0 : x === m));
-        detected = { midi: det.midi, name: nameOf(det.midi), match };
+        // The next note is only "due" close to its time, and the note just played may still be ringing (legato,
+        // or held while Wait mode waits). Neither is a wrong note: a correct take must never read 'C4 · want D4'.
+        const due = !!pend && (f.held || f.displayT >= pend.t - DUE_EARLY_SEC);
+        const prev = lastTargetBefore(pend ? pend.t - 1e-6 : f.displayT);
+        const hits = (t) => !!t && t.midis.some((x) => (settings.octaveLenient ? (x - m) % 12 === 0 : x === m));
+        const match = (due && hits(pend)) || hits(prev);
+        // a wrong note also says what was wanted ('F4 · want E4' on the highway), once it has lasted a moment
+        // (an attack often reads a semitone off for a frame or two)
+        const nowMs = performance.now();
+        if (match || !due || wrongMidi !== m) { wrongMidi = match || !due ? null : m; wrongSince = nowMs; }
+        const want = match || !due || nowMs - wrongSince < WRONG_SHOW_MS ? '' : (pend.kind === 'note' ? nameOf(pend.midis[0]) : (pend.name || ''));
+        detected = { midi: det.midi, name: nameOf(det.midi), match, want };
       }
       rend.render(f.displayT, { pendingId: f.pendingId, held: f.held, detected, loop: setup.loop });
 
@@ -330,11 +383,12 @@ export async function mount(el, { app, route, alive }) {
 
       const playing = f.state === 'playing' || f.state === 'held';
       // listening state: nothing above the gate while the song runs
-      const quiet = playing && hub.level() <= gate;
+      // (not while held in wait mode: the prompt says what to play)
+      const quiet = f.state === 'playing' && hub.level() <= gate;
       if ($.listen.hidden === quiet) $.listen.hidden = !quiet;
 
       // wait-mode prompt
-      const waitTxt = f.held && pend ? `Play ${targetLabel(pend)}` : '';
+      const waitTxt = f.held && pend ? `Play ${targetLabel(pend, isPiano)}` : '';
       if (lastShown.wait !== waitTxt) { lastShown.wait = waitTxt; $.wait.textContent = waitTxt; $.wait.hidden = !waitTxt; }
 
       // text hints from the song
@@ -342,16 +396,25 @@ export async function mount(el, { app, route, alive }) {
         const beat = f.displayT / spb;
         let cur = '';
         for (const t of texts) { if (t.beat <= beat + 0.5) cur = t.text; else break; }
-        if (lastShown.cap !== cur) { lastShown.cap = cur; $.caption.textContent = cur; $.caption.hidden = !cur; }
+        if (lastShown.cap !== cur) { lastShown.cap = cur; $.caption.textContent = cur; $.caption.hidden = !cur; capAt = performance.now(); $.caption.classList.remove('faded'); }
+        // the hint fades after a few seconds so it does not hide the notes passing under it
+        else if (cur && capAt && performance.now() - capAt > 3500) { capAt = 0; $.caption.classList.add('faded'); }
       }
 
-      // dead input
-      if (playing && !hub.sim && hub.silentFor() > 5 && !silentDismissed) {
-        if (!silentShown) {
-          silentShown = true;
-          $.banners.append(silentBanner({ onSettings: () => app.navigate('settings'), onDismiss: () => { silentDismissed = true; clear($.banners); silentShown = false; } }));
-        }
-      } else if (silentShown && hub.silentFor() < 1) { clear($.banners); silentShown = false; }
+      // the browser put the audio to sleep (iOS interruption): pause; Resume wakes it inside the tap
+      if (playing && !hub.sim && hub.active && hub.ctx && hub.ctx.state !== 'running' && hub.ctx.state !== 'closed') pause(true);
+      // dead input: nothing can be scored, so pause rather than writing off notes under a banner
+      else if (playing && !hub.sim && hub.silentFor() > 5 && !silentDismissed && performance.now() - silentArmAt > 5000) {
+        pause(false);
+        pauseOverlay({
+          title: 'We can’t hear you',
+          note: h('div', { class: 'ov-note' },
+            h('p', null, 'Check the input meter at the top. Is the right input selected and the mic unmuted?'),
+            h('div', { class: 'row gap center' },
+              h('button', { class: 'btn ghost', type: 'button', onclick: () => app.navigate('settings') }, icon('settings'), 'Input settings'),
+              h('button', { class: 'btn ghost', type: 'button', onclick: () => { silentDismissed = true; resume(); } }, 'Keep playing'))),
+        });
+      }
     } catch (e) {
       if (!frameErr) { frameErr = true; console.error(e); toast(`Display problem: ${e.message}`, { kind: 'warn' }); }
     }
@@ -390,14 +453,35 @@ export async function mount(el, { app, route, alive }) {
     icon('rotate', 'xl'),
     h('h2', null, 'Turn your phone sideways'),
     h('p', null, 'The highway needs the width. Rotate to landscape for the best view.'),
-    h('button', { class: 'btn ghost', type: 'button', onclick: () => { rotateDismissed = true; rotateEl.remove(); rend.resize(); } }, 'Continue in portrait'));
+    h('button', { class: 'btn ghost', type: 'button', onclick: () => { rotateDismissed = true; checkOrientation(); } }, 'Continue in portrait'));
   const checkOrientation = () => {
-    if (portraitMq.matches && !rotateDismissed) { if (!rotateEl.isConnected) root.append(rotateEl); }
-    else rotateEl.remove();
+    if (portraitMq.matches && !rotateDismissed) {
+      if (!rotateEl.isConnected) { root.append(rotateEl); pause(true); }
+    } else {
+      rotateEl.remove();
+      if (beginLater != null) { const t = beginLater; beginLater = null; begin(t); }
+    }
     rend.resize();
   };
   portraitMq.addEventListener?.('change', checkOrientation);
   checkOrientation();
+
+  // ---------- microphone unplugged mid-song ----------
+  const offHub = hub.on('state', (e) => {
+    if (!e?.lost || !alive() || ended) return;
+    clearTimeout(resumeTimer);
+    try { session.pause(); } catch { /* the audio is gone already */ }
+    paused = true;
+    $.countin.textContent = '';
+    showOverlay(h('div', { class: 'overlay center scroll' }, h('div', { class: 'ov-card' },
+      icon('mic', 'lg'),
+      h('h2', null, 'The microphone went away'),
+      h('p', null, 'It was unplugged or switched off. Plug it back in (or pick another input), then reconnect. The song starts again from the top.'),
+      h('div', { class: 'ov-actions' },
+        h('button', { class: 'btn primary xl', type: 'button', onclick: () => { paused = false; hideOverlay(); rend.reset(); lastShown = {}; begin(true); } }, icon('restart'), 'Reconnect'),
+        h('a', { class: 'btn ghost', href: `#/song/${encodeURIComponent(id)}` }, icon('settings'), 'Song setup'),
+        h('a', { class: 'btn ghost', href: '#/home' }, icon('home'), 'Library')))));
+  });
 
   // ---------- go ----------
   const auto = hub.sim || (app.state.autostart === id && hub.running);
@@ -407,6 +491,8 @@ export async function mount(el, { app, route, alive }) {
   return () => {
     cancelAnimationFrame(raf);
     clearTimeout(resumeTimer);
+    clearTimeout(passTimer);
+    offHub();
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onVis);
     document.removeEventListener('pointerdown', onDocClick);

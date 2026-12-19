@@ -2,7 +2,7 @@
 
 import { h, icon, clear, segmented } from './dom.js';
 import { getSettings } from '../store.js';
-import { startListening, silentBanner } from './mic-help.js';
+import { startListening, silentBanner, lostBanner } from './mic-help.js';
 import { liveMeter } from './meter.js';
 import { noteName } from './render-util.js';
 
@@ -123,10 +123,40 @@ export async function mount(el, { app, alive }) {
       if (lastSeen) { noteEl.textContent = '—'; noteEl.classList.add('idle'); octEl.textContent = ''; centsEl.textContent = ''; hzEl.textContent = ''; adviceEl.textContent = 'Play one string at a time and let it ring.'; lastSeen = 0; }
     }
     needle.setAttribute('transform', `rotate(${(shownCents * 1.2).toFixed(2)} 100 100)`);
-    if (hub.active && !hub.sim && hub.silentFor() > 5) {
-      if (!banners.firstChild) banners.append(silentBanner({ onSettings: () => app.navigate('settings') }));
-    } else if (banners.firstChild && hub.silentFor() < 1) clear(banners);
+    // one banner at a time: the mic went away > the audio is asleep (needs a tap) > nothing heard
+    if (hub.active && !hub.sim) {
+      const asleep = hub.ctx && hub.ctx.state !== 'running' && hub.ctx.state !== 'closed';
+      if (asleep) showBanner('asleep');
+      else if (hub.silentFor() > 5) showBanner('silent');
+      else if (bannerKind && bannerKind !== 'lost' && hub.silentFor() < 1) showBanner(null);
+    }
   }
+
+  let bannerKind = null;
+  function showBanner(kind) {
+    if (kind === bannerKind) return;
+    bannerKind = kind;
+    clear(banners);
+    let b = null;
+    if (kind === 'lost') b = lostBanner({ onRetry: () => { showBanner(null); go(true); } });
+    else if (kind === 'silent') b = silentBanner({ onSettings: () => app.navigate('settings') });
+    else if (kind === 'asleep') {
+      b = h('div', { class: 'banner warn', role: 'alert' }, icon('mic'),
+        h('div', { class: 'banner-text' }, h('b', null, 'Listening paused.'), h('span', null, ' Your browser stopped the sound while you were away.')),
+        h('button', { class: 'btn small primary', type: 'button', onclick: async () => { await hub.resume(); if (hub.running) showBanner(null); } }, 'Tap to continue listening'));
+    }
+    if (!b) return;
+    banners.append(b);
+    // keep it in view: inserting it above the tuner made the page scroll it away under the header
+    try { b.scrollIntoView({ block: 'nearest' }); } catch { /* old browser */ }
+  }
+
+  // the microphone was unplugged or switched off: say so, and offer to listen again
+  const offState = hub.on('state', (e) => {
+    if (!e?.lost || !alive()) return;
+    showBanner('lost');
+    clear(startHost).append(h('button', { class: 'btn primary lg', type: 'button', onclick: () => { showBanner(null); go(true); } }, icon('mic'), 'Start listening'));
+  });
 
   async function go(fromTap) {
     if (!hub.running) {
@@ -149,6 +179,7 @@ export async function mount(el, { app, alive }) {
 
   return () => {
     cancelAnimationFrame(raf);
+    offState();
     offPitch?.();
     meter?.destroy();
   };

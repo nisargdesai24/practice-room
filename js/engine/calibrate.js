@@ -47,7 +47,8 @@ function checkSource(ctx, source) {
 }
 
 async function wake(ctx) {
-  if (ctx.state === 'suspended' && !isOffline(ctx) && typeof ctx.resume === 'function') {
+  // 'interrupted' is Safari's word for asleep after a phone call or Siri
+  if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && !isOffline(ctx) && typeof ctx.resume === 'function') {
     try { await ctx.resume(); } catch { /* the caller's timeout reports it */ }
   }
 }

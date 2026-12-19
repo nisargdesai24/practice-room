@@ -39,6 +39,8 @@
   ],
   "text": [
     {"beat": 0, "text": "G chord: root position, then each inversion"},
+    {"beat": 2, "text": "G/B: the same G chord with B at the bottom"},
+    {"beat": 4, "text": "G/D: the same G chord with D at the bottom"},
     {"beat": 16, "text": "Same keys, one chord per beat"}
   ]
 }

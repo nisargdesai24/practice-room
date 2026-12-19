@@ -55,8 +55,14 @@ function deniedHelp() {
       'Reload this page.',
     ]));
   const macOS = h('p', { class: 'hint' }, 'Still nothing on a Mac? System Settings → Privacy & Security → Microphone → turn your browser on.');
-  const cards = ios ? [safariIOS, chrome] : fam === 'safari' ? [safariMac, chrome] : [chrome, safariMac, safariIOS];
-  return h('div', null, h('div', { class: 'help-grid' }, cards), ios ? null : macOS);
+  const android = /Android/i.test(navigator.userAgent || '');
+  const mac = !ios && /Macintosh|Mac OS X/i.test(navigator.userAgent || '');
+  // this browser's steps first and in full; the others folded away (on a phone they pushed the steps out of view)
+  const [mine, ...others] = ios ? [safariIOS, chrome, safariMac] : fam === 'safari' ? [safariMac, chrome, safariIOS] : [chrome, safariMac, safariIOS];
+  return h('div', null,
+    h('div', { class: 'help-grid' }, mine),
+    mac ? macOS : null,
+    h('details', { class: 'help-more' }, h('summary', null, 'Other browsers'), h('div', { class: 'help-grid' }, others), !mac && !android && !ios ? macOS : null));
 }
 
 const COPY = {
@@ -81,7 +87,9 @@ export function micErrorPanel(err, { onRetry, onSettings, compact = false } = {}
     detail ? h('p', { class: 'hint mono' }, detail) : null,
     c.extra ? c.extra() : null,
     h('div', { class: 'row gap' },
-      onRetry ? h('button', { class: 'btn primary', type: 'button', onclick: onRetry }, icon('restart'), 'Try again') : null,
+      // after changing the permission the page must reload; 'Try again' alone just gets the same refusal
+      kind === 'denied' ? h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, icon('restart'), 'Reload page') : null,
+      onRetry ? h('button', { class: `btn ${kind === 'denied' ? 'ghost' : 'primary'}`, type: 'button', onclick: onRetry }, icon('restart'), 'Try again') : null,
       onSettings && (kind === 'nodevice' || kind === 'device-gone' || kind === 'busy')
         ? h('button', { class: 'btn ghost', type: 'button', onclick: onSettings }, icon('settings'), 'Input settings') : null));
 }
@@ -125,8 +133,10 @@ async function showMicError(app, err, { kind } = {}) {
   const k = classifyMicError(e);
   const actions = [{ label: 'Close', value: false, kind: 'ghost' }];
   if (k === 'nodevice' || k === 'device-gone' || k === 'busy') actions.push({ label: 'Input settings', value: 'settings', kind: 'ghost' });
-  if (k !== 'insecure' && k !== 'unsupported') actions.push({ label: 'Try again', value: true, kind: 'primary', icon: 'restart' });
+  if (k !== 'insecure' && k !== 'unsupported') actions.push({ label: 'Try again', value: true, kind: k === 'denied' ? 'ghost' : 'primary', icon: 'restart' });
+  if (k === 'denied') actions.push({ label: 'Reload page', value: 'reload', kind: 'primary', icon: 'restart' });
   choice = await modal({ title: '', body, actions, cls: 'wide' });
+  if (choice === 'reload') { location.reload(); return false; }
   if (choice === 'settings') { app.navigate('settings'); return false; }
   return choice === true;
 }

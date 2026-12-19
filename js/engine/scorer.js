@@ -43,6 +43,10 @@ export function starsFor(accuracy) {
  * salienceThreshold); with no saliences the score is the cosine alone. The template weights each pitch
  * class by how many chord tones share it (Em on guitar has three E's), which is what a strum sounds like.
  * saliences: array aligned with midis, or an object/Map keyed by midi.
+ * A semitone clash then lowers the score: when a chord tone is missing and the pitch class a semitone
+ * next to it (not in the chord) carries its energy instead, the player most likely held the neighbouring
+ * chord (Em for E: G instead of G#; Em up-strum for C: B instead of C). Cosine and coverage barely see this,
+ * since all the other strings agree. clash = the share of the missing tone's expected weight found next door.
  */
 export function chordScore(midis, chroma, saliences, { salienceThreshold = 0.3 } = {}) {
   const list = Array.isArray(midis) ? midis.filter(Number.isFinite) : [];
@@ -54,6 +58,20 @@ export function chordScore(midis, chroma, saliences, { salienceThreshold = 0.3 }
     dot += c * tpl[i]; nc += c * c; nt += tpl[i] * tpl[i];
   }
   const cosine = nc > 0 && nt > 0 ? dot / Math.sqrt(nc * nt) : 0;
+  let clash = 0;
+  let cmax = 0; let tmax = 0;
+  for (let i = 0; i < 12; i++) { cmax = Math.max(cmax, Number(chroma?.[i]) || 0); tmax = Math.max(tmax, tpl[i]); }
+  if (cmax > 0 && tmax > 0) {
+    const c = (i) => Math.max(0, Number(chroma?.[mod(i, 12)]) || 0) / cmax;
+    for (let i = 0; i < 12; i++) {
+      if (!tpl[i]) continue;
+      const exp = tpl[i] / tmax;
+      const deficit = Math.max(0, exp - c(i));
+      let next = 0;
+      for (const q of [i - 1, i + 1]) if (!tpl[mod(q, 12)]) next = Math.max(next, c(q));
+      clash = Math.max(clash, Math.min(deficit, next) / exp);
+    }
+  }
   let coverage = null;
   if (saliences != null && list.length) {
     const get = (m, i) => {
@@ -65,8 +83,70 @@ export function chordScore(midis, chroma, saliences, { salienceThreshold = 0.3 }
     list.forEach((m, i) => { if (Number(get(m, i)) >= salienceThreshold) n++; });
     coverage = n / list.length;
   }
-  const score = coverage == null ? cosine : (cosine + coverage) / 2;
-  return { score, cosine, coverage };
+  const base = coverage == null ? cosine : (cosine + coverage) / 2;
+  const score = Math.max(0, base - 0.6 * Math.max(0, clash - 0.25));
+  return { score, cosine, coverage, clash };
+}
+
+// Intervals (semitones) at which an upper note is a harmonic of a lower one: 2nd..8th harmonics.
+const HARMONIC_STEPS = new Set([12, 19, 24, 28, 31, 34, 36]);
+export const NO_LEVEL_DB = -120;
+
+/**
+ * Piano voicing check from fundamental levels (dBFS of the spectral peak at each note's own pitch, see
+ * Analyzer.noteLevel). after(midi) = level over the strum's evidence window, before(midi) = just before
+ * the attack. Chroma and salience cannot tell an inversion from root position (same pitch classes, and an
+ * octave note leaks through harmonics), nor a missing top note or one hand of a two-hand chord. Here:
+ *   - every written note must have its own peak, within spreadDb of the loudest written note;
+ *   - a written note that is only a harmonic of a lower written note (C4 over C3) must be nearly as loud as
+ *     that note, or it is just the lower note's overtone (left hand alone);
+ *   - no fresh, loud note may sound below the written bass (root position played for an inversion).
+ * Returns { ok, reason?, midi? }.
+ */
+export function pianoVoicing(midis, after, before, { spreadDb = 30, harmonicDb = 8, bassDb = 12, freshDb = 6 } = {}) {
+  const ms = [...new Set((midis || []).filter(Number.isFinite).map(Math.round))].sort((a, b) => a - b);
+  if (!ms.length) return { ok: true };
+  const A = ms.map((m) => num(after(m), NO_LEVEL_DB));
+  const top = Math.max(...A);
+  if (top <= NO_LEVEL_DB + 1) return { ok: false, reason: 'silent' };
+  for (let i = 0; i < ms.length; i++) if (A[i] < top - spreadDb) return { ok: false, reason: 'missing', midi: ms[i] };
+  for (let u = 1; u < ms.length; u++) {
+    for (let l = 0; l < u; l++) {
+      if (HARMONIC_STEPS.has(ms[u] - ms[l]) && A[u] < A[l] - harmonicDb) return { ok: false, reason: 'missing', midi: ms[u] };
+    }
+  }
+  for (let m = ms[0] - 24; m < ms[0]; m++) {
+    const a = num(after(m), NO_LEVEL_DB);
+    if (a >= top - bassDb && a - num(before(m), NO_LEVEL_DB) >= freshDb) return { ok: false, reason: 'bass', midi: m };
+  }
+  return { ok: true };
+}
+
+/**
+ * Was this note freshly played, judged from fundamental levels over [lo, hi] (see pianoVoicing)? For a
+ * melody note played while other notes still ring (hands together: the left hand holds C3 while the right
+ * plays C4), the pitch tracker follows the ringing bass, so the median pitch says nothing. Here the note
+ * must be loud (within nearDb of the loudest peak) and have risen more than any other note that is not one
+ * of its own harmonics. rise = after - max(before, loudest - floorDb), so a faint peak appearing from
+ * nothing cannot outweigh a real re-attack.
+ */
+export function freshNote(midi, after, before, { lo = 36, hi = 96, nearDb = 15, floorDb = 30, minRiseDb = 1.5, marginDb = 1 } = {}) {
+  const t = Math.round(midi);
+  const lv = [];
+  let amax = NO_LEVEL_DB;
+  for (let m = lo; m <= hi; m++) { const a = num(after(m), NO_LEVEL_DB); lv.push([m, a]); if (a > amax) amax = a; }
+  if (amax <= NO_LEVEL_DB + 1) return { accepted: false };
+  const rise = (m, a) => a - Math.max(num(before(m), NO_LEVEL_DB), amax - floorDb);
+  const at = num(after(t), NO_LEVEL_DB);
+  const mine = rise(t, at);
+  if (at < amax - nearDb || mine < minRiseDb) return { accepted: false, rise: mine };
+  let other = -Infinity; let otherMidi = null;
+  for (const [m, a] of lv) {
+    if (m === t || HARMONIC_STEPS.has(m - t)) continue;
+    const r = rise(m, a);
+    if (r > other) { other = r; otherMidi = m; }
+  }
+  return { accepted: mine >= other + marginDb, rise: mine, other, otherMidi };
 }
 
 function freshTargetState(target, index) {
@@ -84,7 +164,8 @@ export class Scorer {
    *   (how long after a sound its detections can still arrive), chordWait = .25, earlyAccept = 3
    *   (decide a note as soon as this many matching pitch frames are in), pitchChangeOnsets = true
    *   (a clear new pitch without an onset, e.g. a hammer-on, can still hit a note), waitWrongPenalty = true
-   *   (wait mode: one wrong attempt caps the grade at good, two or more at ok), chordProbe.
+   *   (wait mode: one wrong attempt caps the grade at good, two or more at ok), waitGrading = 'timing' | 'pitch',
+   *   chordProbe, noteProbe.
    */
   constructor(o = {}) {
     if (!Array.isArray(o.targets)) throw new TypeError('Scorer needs targets (an array, see buildTargets)');
@@ -107,7 +188,14 @@ export class Scorer {
     this.earlyAccept = Math.max(0, Math.round(num(o.earlyAccept, 3)));
     this.pitchChangeOnsets = o.pitchChangeOnsets !== false;
     this.waitWrongPenalty = o.waitWrongPenalty !== false;
+    // wait mode grading: 'timing' (default: grade on how long after the note fell due it came) or 'pitch'
+    // (the player sets the pace, so only right/wrong counts: right first time = perfect, after one wrong
+    // attempt = good, after two or more = ok)
+    this.waitGrading = o.waitGrading === 'pitch' ? 'pitch' : 'timing';
     this.chordProbe = typeof o.chordProbe === 'function' ? o.chordProbe : null;
+    // noteProbe(target, win) -> { accepted } | null: a second opinion for a note target the median pitch did
+    // not match (the app uses it for piano notes played while earlier notes still ring)
+    this.noteProbe = typeof o.noteProbe === 'function' ? o.noteProbe : null;
     this.speed = 1;
     this.setSpeed(o.speed ?? 1);
 
@@ -271,7 +359,7 @@ export class Scorer {
   }
 
   summary() {
-    const counts = { perfect: 0, good: 0, ok: 0, miss: 0, extra: this._extra, wrong: 0 };
+    const counts = { perfect: 0, good: 0, ok: 0, miss: 0, extra: this._extra, wrong: 0, octave: this._octave };
     let judged = 0; let sum = 0;
     const offs = [];
     for (const s of this._st) {
@@ -307,6 +395,7 @@ export class Scorer {
     this._byId = new Map(this._st.map((s) => [s.target.id, s]));
     this._log = [];
     this._extra = 0;
+    this._octave = 0;
     this._next = 0;
     this._chordApiUsed = !!this.chordProbe;
     this._clearStream();
@@ -456,6 +545,13 @@ export class Scorer {
     const cands = this._candidates(o.songT);
     const notes = cands.filter((s) => s.target.kind === 'note' && this._pitchOk(med, s.target.midis[0]));
     if (notes.length) { this._hit(this._byDistance(notes, o.songT)[0], o, med, 'pitch', null); return; }
+    if (this.noteProbe && !o.synthetic) {
+      for (const s of this._byDistance(cands.filter((x) => x.target.kind === 'note'), o.songT)) {
+        let ev = null;
+        try { ev = this.noteProbe(s.target, this._win(o)); } catch (e) { console.error('Scorer: noteProbe failed', e); }
+        if (ev && ev.accepted) { this._hit(s, o, s.target.midis[0], 'spectrum', null); return; }
+      }
+    }
     // A chord needs a strum: a pitch-change onset inside a ringing chord is just the tracker moving between
     // strings, and the chroma of the chord still sounding would credit the next strum before it is played.
     const chords = o.synthetic ? [] : cands.filter((s) => s.target.kind === 'chord');
@@ -472,22 +568,25 @@ export class Scorer {
     this._unmatched(o, med, rejected);
   }
 
+  _win(o) { return { songT: o.songT, ctxT: o.ctxClock ? o.rt : null, t0: o.rt + this.evidenceStart, t1: o.windowEnd }; }
+
   _probe(target, o) {
     if (!this.chordProbe) return null;
     try {
-      const r = this.chordProbe(target, { songT: o.songT, ctxT: o.ctxClock ? o.rt : null,
-        t0: o.rt + this.evidenceStart, t1: o.windowEnd });
+      const r = this.chordProbe(target, this._win(o));
       if (!r || !r.chroma) return null;
-      return this._chordEval(target.midis, r.chroma, r.saliences);
+      return this._chordEval(target.midis, r.chroma, r.saliences, r.voicing);
     } catch (e) {
       console.error('Scorer: chordProbe failed', e);
       return null;
     }
   }
 
-  _chordEval(midis, chroma, saliences) {
+  // voicing (optional, from the probe): { ok } from pianoVoicing; a wrong voicing is never a hit
+  _chordEval(midis, chroma, saliences, voicing) {
     const r = chordScore(midis, chroma, saliences, { salienceThreshold: this.salienceThreshold });
-    r.accepted = r.score >= this.chordThreshold - EPS;
+    r.accepted = r.score >= this.chordThreshold - EPS && !(voicing && voicing.ok === false);
+    if (voicing) r.voicing = voicing;
     return r;
   }
 
@@ -523,6 +622,8 @@ export class Scorer {
     }
     this._extra++;
     o.countedAs = 'extra';
+    // the right note in the wrong octave (a whole song an octave up, say): Results can say so
+    if (detectedMidi != null && this._candidates(o.songT).some((s) => s.target.midis.some((m) => m !== detectedMidi && Math.abs(m - detectedMidi) % 12 === 0))) this._octave++;
     this._emit('extra', { songT: o.songT, detectedMidi });
   }
 
@@ -535,7 +636,8 @@ export class Scorer {
     const W = this.windows;
     // Play mode only offers targets inside the ok window; wait mode never misses, so later is still 'ok'.
     let result = a <= W.perfect + EPS ? 'perfect' : a <= W.good + EPS ? 'good' : 'ok';
-    if (this.mode === 'wait' && this.waitWrongPenalty && s.wrong > 0) {
+    if (this.mode === 'wait' && this.waitGrading === 'pitch') result = RANK[Math.min(2, s.wrong)];
+    else if (this.mode === 'wait' && this.waitWrongPenalty && s.wrong > 0) {
       result = RANK[Math.max(RANK.indexOf(result), Math.min(2, s.wrong))];
     }
     s.status = 'hit';

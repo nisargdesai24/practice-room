@@ -39,6 +39,8 @@
   ],
   "text": [
     {"beat": 0, "text": "F chord: root position, then each inversion"},
+    {"beat": 2, "text": "F/A: the same F chord with A at the bottom"},
+    {"beat": 4, "text": "F/C: the same F chord with C at the bottom"},
     {"beat": 16, "text": "Same keys, one chord per beat"}
   ]
 }

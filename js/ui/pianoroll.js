@@ -33,7 +33,9 @@ export function prepareRollItems(song, targets) {
     const t = Number.isFinite(tg.t) ? tg.t : (tg.beat || 0) * spb;
     const durSec = Math.max(0, (tg.dur || 0) * spb);
     const midis = Array.isArray(tg.midis) ? tg.midis.map(Math.round) : (Number.isFinite(tg.midi) ? [Math.round(tg.midi)] : []);
-    items.push({ id: tg.id, t, beat: tg.beat, durSec, kind: tg.kind || (midis.length > 1 ? 'chord' : 'note'), midis, name: tg.name || '' });
+    // notes merged on one beat keep their own lengths (tg.durs, aligned with midis), else the target's
+    const durSecs = midis.map((_, i) => (Array.isArray(tg.durs) && Number.isFinite(tg.durs[i]) ? Math.max(0, tg.durs[i] * spb) : durSec));
+    items.push({ id: tg.id, t, beat: tg.beat, durSec, durSecs, kind: tg.kind || (midis.length > 1 ? 'chord' : 'note'), midis, name: tg.name || '' });
   }
   items.sort((a, b) => a.t - b.t);
   return items;
@@ -43,6 +45,7 @@ export function createPianoRoll(canvas, { song, targets = [], options = {} } = {
   let opts = { noteNames: true, loop: null, ...options };
   let items = [];
   let range = { lo: 48, hi: 83 };
+  let songMidis = [];
   let spb = 0.5;
   let met = meter(song);
   let L = null;
@@ -56,7 +59,8 @@ export function createPianoRoll(canvas, { song, targets = [], options = {} } = {
     spb = secPerBeat(s);
     met = meter(s);
     items = prepareRollItems(s, tg);
-    range = keyRange(items.flatMap((i) => i.midis));
+    songMidis = items.flatMap((i) => i.midis);
+    range = keyRange(songMidis);
     marks.clear();
     L = null; keys = null;
   }
@@ -76,6 +80,8 @@ export function createPianoRoll(canvas, { song, targets = [], options = {} } = {
   function keyMap() {
     if (keys) return keys;
     const l = layout();
+    // phones: a one-octave song gets one octave of big keys, not two half-width octaves
+    range = keyRange(songMidis, l.w < 900 ? 12 : 24);
     const whites = [];
     for (let m = range.lo; m <= range.hi; m++) if (!isBlack(m)) whites.push(m);
     const ww = l.w / Math.max(1, whites.length);
@@ -165,11 +171,14 @@ export function createPianoRoll(canvas, { song, targets = [], options = {} } = {
     for (let i = start; i < end; i++) {
       const it = items[i];
       const yb = yAt(it.t, songT);
-      const hgt = Math.max(12, it.durSec * l.pxPerSec - 3);
+      const hgtOf = (j) => Math.max(12, (it.durSecs?.[j] ?? it.durSec) * l.pxPerSec - 3);
+      const hgt = Math.max(...it.midis.map((_, j) => hgtOf(j)), 12);
       const yt = yb - hgt;
       const mk = marks.get(it.id);
-      if (it.t <= songT + 0.04 && it.t + Math.max(it.durSec, 0.15) >= songT && mk?.result !== 'miss') {
-        for (const m of it.midis) activeKeys.set(m, mk ? 'hit' : 'target');
+      if (mk?.result !== 'miss') {
+        it.midis.forEach((m, j) => {
+          if (it.t <= songT + 0.04 && it.t + Math.max(it.durSecs?.[j] ?? it.durSec, 0.15) >= songT) activeKeys.set(m, mk ? 'hit' : 'target');
+        });
       }
       if (yt > l.hitY + 4 || yb < -4) continue;
       const isNext = it.id === nextId && !mk;
@@ -182,9 +191,10 @@ export function createPianoRoll(canvas, { song, targets = [], options = {} } = {
       let pulse = 0;
       if (isNext && st.held) pulse = rm ? 0.5 : 0.5 + 0.5 * Math.sin(now / 1000 * Math.PI * 2 * 1.4);
       const xs = [];
-      for (const m of it.midis) {
+      for (const [j, m] of it.midis.entries()) {
         const k = km.get(m);
         if (!k) continue;
+        const hgt = hgtOf(j), yt = yb - hgt;
         const pad = k.black ? 1 : Math.max(2, k.w * 0.1);
         const x = k.x + pad - grow, w = k.w - pad * 2 + grow * 2;
         xs.push(x, x + w);
@@ -208,9 +218,12 @@ export function createPianoRoll(canvas, { song, targets = [], options = {} } = {
       }
       if (it.name && xs.length) {
         ctx.globalAlpha = alpha;
-        ctx.font = `800 14px ${FONT}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.font = `800 14px ${FONT}`; ctx.textBaseline = 'bottom';
         ctx.fillStyle = isNext ? THEME.accent : THEME.text;
-        ctx.fillText(it.name, Math.min(...xs) - 6, yb - 2);
+        // left of the chord, or right of it when the chord starts at the keyboard's left edge
+        const tw = ctx.measureText(it.name).width;
+        if (Math.min(...xs) - 6 - tw >= 2) { ctx.textAlign = 'right'; ctx.fillText(it.name, Math.min(...xs) - 6, yb - 2); }
+        else { ctx.textAlign = 'left'; ctx.fillText(it.name, Math.max(...xs) + 6, yb - 2); }
         ctx.globalAlpha = 1;
       }
     }
@@ -258,14 +271,24 @@ export function createPianoRoll(canvas, { song, targets = [], options = {} } = {
         const rx = (km.ww || 20) * 0.6 * (1 + easeOut(p) * 1.4) + fx.span / 2;
         ctx.beginPath(); ctx.ellipse(fx.x, l.hitY, rx, 10 + easeOut(p) * 18, 0, 0, Math.PI * 2); ctx.stroke();
       }
+      // light ink with a dark outline, above the detected-note bubble: readable over green hit notes
       ctx.font = `800 18px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = withAlpha('#5cf29a', a);
-      ctx.fillText(JUDGE[fx.result]?.label || '', fx.x, l.hitY - 14 - (rm ? 0 : easeOut(p) * 26));
+      const label = JUDGE[fx.result]?.label || '';
+      const ly = l.hitY - 42 - (rm ? 0 : easeOut(p) * 22);
+      const lx = clamp(fx.x, 40, l.w - 40);
+      ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(14,11,9,${(0.9 * a).toFixed(3)})`;
+      ctx.strokeText(label, lx, ly);
+      ctx.fillStyle = withAlpha('#f7fff9', a);
+      ctx.fillText(label, lx, ly);
     }
 
     if (det != null && st.detected) {
-      const nm = st.detected.name || noteName(det);
-      const x = clamp(xForMidi(det) || l.w / 2, 30, l.w - 30);
+      let nm = st.detected.name || noteName(det);
+      let x = xForMidi(det);
+      // a note off the keyboard points to the edge it is beyond
+      if (!Number.isFinite(x)) { if (det < range.lo) { x = 0; nm = `‹ ${nm}`; } else { x = l.w; nm = `${nm} ›`; } }
+      ctx.font = `800 15px ${FONT}`;
+      x = clamp(x, ctx.measureText(nm).width / 2 + 10, l.w - ctx.measureText(nm).width / 2 - 10);
       ctx.font = `800 15px ${FONT}`;
       const tw = ctx.measureText(nm).width + 16;
       rrect(ctx, x - tw / 2, l.hitY - 34, tw, 24, 12);

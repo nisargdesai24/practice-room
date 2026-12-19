@@ -49,7 +49,7 @@ export function boot(root = document.getElementById('app')) {
     debug: { session: null },
     toast,
     router: null,
-    navigate(name, id = null) { return app.router.go(name, id); },
+    navigate(name, id = null, opts = {}) { return app.router.go(name, id, opts); },
     setResult(r) {
       lastResult = r;
       try { sessionStorage.setItem('practiceRoom.lastResult', JSON.stringify(r)); } catch { /* ignore */ }

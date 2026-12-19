@@ -7,7 +7,7 @@
 // its past timeline, so late-arriving detections still map exactly, even across speed changes).
 
 import { Transport } from '../engine/transport.js';
-import { Scorer } from '../engine/scorer.js';
+import { Scorer, pianoVoicing, freshNote } from '../engine/scorer.js';
 import { songLengthBeats, beatToSec } from '../model.js';
 
 const WEIGHT = { perfect: 1, good: 0.8, ok: 0.5, miss: 0 };
@@ -42,6 +42,11 @@ export class PracticeSession {
     this.lengthSec = this._beatSec(this.lengthBeats);
     const ms = this.allTargets.flatMap((t) => t.midis || []);
     this.midiRange = ms.length ? [Math.min(...ms), Math.max(...ms)] : [40, 88];
+    this.isPiano = song.instrument === 'piano';
+    // written notes as [startBeat, endBeat, midi], to know which notes still ring under a later one
+    this.spans = (Array.isArray(song.notes) ? song.notes : [])
+      .filter((n) => Number.isFinite(n?.beat) && Number.isFinite(n?.midi))
+      .map((n) => [n.beat, n.beat + (Number(n.dur) > 0 ? Number(n.dur) : 0), Math.round(n.midi)]);
     this.listeners = new Map();
     this.passes = [];
     this.transport = null;
@@ -93,6 +98,9 @@ export class PracticeSession {
     this.finishing = null;
     this.countIn = null;
     this.passes = [];
+    // the slowest speed used during this run: a run that was mostly slowed down must not count as full speed
+    this.runSpeed = this.speed;
+    this.lastFrame = null;
   }
 
   _buildEngine() {
@@ -126,8 +134,13 @@ export class PracticeSession {
       octaveLenient: !!this.settings.octaveLenient,
       pitchTolCents: 50,
       speed: this.speed,
+      // wait mode: the player sets the pace, so only right or wrong counts
+      waitGrading: 'pitch',
       // chords are judged from the analyzer's chroma + note salience over the strum's evidence window
       chordProbe: (target, win) => this._probe(target, win),
+      // piano: a melody note over a still-ringing note is checked on the spectrum (the pitch tracker
+      // follows the ringing bass)
+      noteProbe: this.isPiano ? (target, win) => this._noteProbe(target, win) : null,
     });
     sc.on('judge', (j) => {
       if (sc === this.scorer) this._onJudge(j);
@@ -142,7 +155,36 @@ export class PracticeSession {
     // the scorer works on the latency-corrected clock; the analyzer's history is on the raw one
     const back = win.ctxT != null ? this.latency : 0;
     const t0 = win.t0 + back, t1 = win.t1 + back;
-    return { chroma: an.chroma(t0, t1), saliences: an.saliences ? an.saliences(target.midis, t0, t1) : target.midis.map((m) => an.salience(m, t0, t1)) };
+    const out = { chroma: an.chroma(t0, t1), saliences: an.saliences ? an.saliences(target.midis, t0, t1) : target.midis.map((m) => an.salience(m, t0, t1)) };
+    // piano chords: check the voicing too (inversions, a missing note, one hand of a two-hand chord)
+    if (this.isPiano && typeof an.noteLevel === 'function') {
+      const [b0, b1] = this._beforeWin(win, back);
+      out.voicing = pianoVoicing(target.midis, (m) => an.noteLevel(m, t0, t1), (m) => an.noteLevel(m, b0, b1));
+    }
+    return out;
+  }
+
+  // just before the attack, on the analyzer's clock
+  _beforeWin(win, back) {
+    const at = (win.ctxT ?? win.t0 - 0.02) + back;
+    return [at - 0.12, at - 0.03];
+  }
+
+  _ringingUnder(target) {
+    const b = target.beat;
+    if (!Number.isFinite(b)) return false;
+    const own = new Set((target.midis || []).map(Math.round));
+    return this.spans.some(([s, e, m]) => s < b - 1e-6 && e > b + 0.05 && !own.has(m));
+  }
+
+  _noteProbe(target, win) {
+    const an = this.hub.analyzer;
+    if (!an || !win || typeof an.noteLevel !== 'function' || !this._ringingUnder(target)) return null;
+    const back = win.ctxT != null ? this.latency : 0;
+    const t0 = win.t0 + back, t1 = win.t1 + back;
+    const [b0, b1] = this._beforeWin(win, back);
+    return freshNote(target.midis[0], (m) => an.noteLevel(m, t0, t1), (m) => an.noteLevel(m, b0, b1),
+      { lo: Math.max(21, this.midiRange[0] - 12), hi: Math.min(108, this.midiRange[1] + 12) });
   }
 
   /** Begin (or restart) the run. In sim mode the file is replayed so it lines up with the count-in. */
@@ -265,6 +307,8 @@ export class PracticeSession {
   tick() {
     const ctx = this.hub.ctx;
     const tr = this.transport;
+    // the audio went away mid-run (mic unplugged: the context is gone): keep the last picture, frozen
+    if (!ctx && tr && this.lastFrame) return { ...this.lastFrame, state: this.ended ? 'ended' : 'paused', countIn: null };
     if (!ctx || !tr) return { state: 'idle', displayT: -this._countInSec(), progress: 0, countIn: null, held: false, pendingId: null, pending: null };
     const now = ctx.currentTime;
     const st = tr.state;
@@ -291,7 +335,8 @@ export class PracticeSession {
     const span = this.loop ? [this._beatSec(this.loop.startBeat), this._beatSec(this.loop.endBeat)] : [0, this.lengthSec];
     const progress = Math.max(0, Math.min(1, (displayT - span[0]) / Math.max(0.001, span[1] - span[0])));
     const countIn = tr.state === 'countin' && this.countIn ? this.countIn.n : null;
-    return { state: this.ended ? 'ended' : tr.state, displayT, progress, countIn, held: this.held, pendingId: pending?.id ?? null, pending };
+    this.lastFrame = { state: this.ended ? 'ended' : tr.state, displayT, progress, countIn, held: this.held, pendingId: pending?.id ?? null, pending };
+    return this.lastFrame;
   }
 
   liveAccuracy() { return this.total.judged ? this.total.weight / this.total.judged : null; }
@@ -379,7 +424,7 @@ export class PracticeSession {
       sdOffsetMs: Number.isFinite(s.sdOffsetMs) ? s.sdOffsetMs : null,
       early: s.early ?? 0, late: s.late ?? 0, tendency: s.tendency ?? null,
       score: stats.score, bestStreak: stats.bestStreak,
-      speed: this.speed, mode: this.mode, loop: this.loop,
+      speed: this.runSpeed, mode: this.mode, loop: this.loop,
     };
   }
 
@@ -388,6 +433,8 @@ export class PracticeSession {
   resume() { try { this.transport?.resume(); } catch (err) { console.error(err); } this._emit('state', { state: this.state }); }
   setSpeed(s) {
     this.speed = s;
+    if (this.transport && this.state !== 'idle' && this.state !== 'ended') this.runSpeed = Math.min(this.runSpeed ?? s, s);
+    else this.runSpeed = s;
     try { this.transport?.setSpeed(s); } catch (err) { console.error(err); }
     try { this.scorer?.setSpeed?.(s); } catch (err) { console.error(err); }
   }

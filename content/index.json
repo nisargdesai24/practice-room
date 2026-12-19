@@ -2,80 +2,465 @@
   "version": 1,
   "title": "Starter course",
   "courses": [
-    {"instrument": "guitar", "title": "Guitar", "levels": [
-      {"level": 1, "title": "Open strings", "goal": "Find and pick each string, slowly.", "songs": [
-        {"id": "g1-open-low-e", "title": "Open low E string", "bpm": 60, "seconds": 32, "desc": "String 6, the thickest. Long notes, then one per beat."},
-        {"id": "g1-open-a", "title": "Open A string", "bpm": 60, "seconds": 32, "desc": "String 5. Long notes, then one per beat."},
-        {"id": "g1-open-d", "title": "Open D string", "bpm": 60, "seconds": 32, "desc": "String 4. Long notes, then one per beat."},
-        {"id": "g1-open-g", "title": "Open G string", "bpm": 60, "seconds": 32, "desc": "String 3. Long notes, then one per beat."},
-        {"id": "g1-open-b", "title": "Open B string", "bpm": 60, "seconds": 32, "desc": "String 2. Long notes, then one per beat."},
-        {"id": "g1-open-high-e", "title": "Open high e string", "bpm": 60, "seconds": 32, "desc": "String 1, the thinnest. Long notes, then one per beat."},
-        {"id": "g1-all-six", "title": "All six open strings", "bpm": 70, "seconds": 34, "desc": "Every open string, low to high and back."}
-      ]},
-      {"level": 2, "title": "First frets", "goal": "C D E F G on the top three strings.", "songs": [
-        {"id": "g2-high-e-efg", "title": "High e string: E F G", "bpm": 60, "seconds": 32, "desc": "Open, fret 1 and fret 3 on the high e string."},
-        {"id": "g2-b-string-bcd", "title": "B string: B C D", "bpm": 60, "seconds": 32, "desc": "Open, fret 1 and fret 3 on the B string."},
-        {"id": "g2-g-string-gab", "title": "G string: G A, then B", "bpm": 60, "seconds": 32, "desc": "Open G, fret 2, then over to the open B string."},
-        {"id": "g2-c-to-g", "title": "C D E F G", "bpm": 66, "seconds": 29, "desc": "Five notes across two strings, up and down."},
-        {"id": "g2-five-note-study", "title": "Five-note study", "bpm": 70, "seconds": 27, "desc": "A short tune made only of C D E F G."}
-      ]},
-      {"level": 3, "title": "First tunes", "goal": "Short well-known melodies in first position.", "songs": [
-        {"id": "g3-mary-had-a-little-lamb", "title": "Mary Had a Little Lamb", "artist": "Traditional", "bpm": 80, "seconds": 24, "desc": "Key of C. Mostly three notes on the top two strings."},
-        {"id": "g3-twinkle-twinkle", "title": "Twinkle Twinkle Little Star", "artist": "Traditional", "bpm": 80, "seconds": 36, "desc": "Key of G. Starts on the open G string."},
-        {"id": "g3-ode-to-joy", "title": "Ode to Joy", "artist": "Ludwig van Beethoven", "bpm": 80, "seconds": 48, "desc": "Key of C. Steps up and down, with two quick pairs."},
-        {"id": "g3-frere-jacques", "title": "Frère Jacques", "artist": "Traditional", "bpm": 72, "seconds": 27, "desc": "Key of G. Includes quick eighth notes."},
-        {"id": "g3-when-the-saints", "title": "When the Saints Go Marching In", "artist": "Traditional", "bpm": 84, "seconds": 46, "desc": "Key of C. Starts after one beat; long held notes."}
-      ]},
-      {"level": 4, "title": "Open chords", "goal": "One chord at a time, a strum on every beat.", "songs": [
-        {"id": "g4-chord-em", "title": "Em chord", "bpm": 60, "seconds": 32, "desc": "Two fingers, all six strings."},
-        {"id": "g4-chord-am", "title": "Am chord", "bpm": 60, "seconds": 32, "desc": "Three fingers. Strum from the A string."},
-        {"id": "g4-chord-c", "title": "C chord", "bpm": 60, "seconds": 32, "desc": "Three fingers. Strum from the A string."},
-        {"id": "g4-chord-g", "title": "G chord", "bpm": 60, "seconds": 32, "desc": "Three fingers, all six strings."},
-        {"id": "g4-chord-d", "title": "D chord", "bpm": 60, "seconds": 32, "desc": "Three fingers. Strum the top four strings."},
-        {"id": "g4-chord-e", "title": "E chord", "bpm": 60, "seconds": 32, "desc": "The Em shape plus one finger."}
-      ]},
-      {"level": 5, "title": "Chord changes", "goal": "Switch between chords in time.", "songs": [
-        {"id": "g5-change-em-g", "title": "Em to G", "bpm": 70, "seconds": 45, "desc": "A change every bar: one strum, then two, then four."},
-        {"id": "g5-change-am-em", "title": "Am to Em", "bpm": 70, "seconds": 45, "desc": "A change every bar: one strum, then two, then four."},
-        {"id": "g5-change-c-g", "title": "C to G", "bpm": 70, "seconds": 45, "desc": "A change every bar: one strum, then two, then four."},
-        {"id": "g5-change-g-d", "title": "G to D", "bpm": 70, "seconds": 45, "desc": "A change every bar: one strum, then two, then four."},
-        {"id": "g5-change-am-c-g-em", "title": "Am - C - G - Em", "bpm": 70, "seconds": 45, "desc": "Four chords in a loop: one strum, then two, then four."}
-      ]},
-      {"level": 6, "title": "Strumming songs", "goal": "Chords and strumming together.", "songs": [
-        {"id": "g6-four-chord-song", "title": "Four-chord song", "bpm": 80, "seconds": 51, "desc": "G D Em C: a verse and a chorus."},
-        {"id": "g6-down-up-groove", "title": "Down-up groove", "bpm": 70, "seconds": 45, "desc": "Em C G D, adding up strums between beats."},
-        {"id": "g6-waltz-in-g", "title": "Waltz in G", "bpm": 90, "seconds": 32, "desc": "G C D in three-four time."}
-      ]}
-    ]},
-    {"instrument": "piano", "title": "Piano", "levels": [
-      {"level": 1, "title": "Right hand, C position", "goal": "Five fingers on C D E F G.", "songs": [
-        {"id": "p1-five-finger-walk", "title": "Five-finger walk", "bpm": 60, "seconds": 32, "desc": "Right thumb on middle C. Up to G and back."},
-        {"id": "p1-steps-and-skips", "title": "Steps and skips", "bpm": 66, "seconds": 29, "desc": "Steps to the next key, skips over one."},
-        {"id": "p1-five-finger-waltz", "title": "Five-finger waltz", "bpm": 72, "seconds": 30, "desc": "Three-four time in the C position."}
-      ]},
-      {"level": 2, "title": "Left hand, C position", "goal": "The same five notes, an octave lower.", "songs": [
-        {"id": "p2-left-hand-walk", "title": "Left-hand walk", "bpm": 60, "seconds": 32, "desc": "Left finger 5 on C. Up to G and back."},
-        {"id": "p2-left-hand-thumb-leads", "title": "Thumb leads", "bpm": 66, "seconds": 29, "desc": "Starts from the left thumb on G."},
-        {"id": "p2-left-hand-waltz", "title": "Left-hand waltz", "bpm": 72, "seconds": 30, "desc": "Broken chords, then a short tune."}
-      ]},
-      {"level": 3, "title": "First tunes", "goal": "Well-known melodies, right hand.", "songs": [
-        {"id": "p3-mary-had-a-little-lamb", "title": "Mary Had a Little Lamb", "artist": "Traditional", "bpm": 80, "seconds": 24, "desc": "C position. Mostly three fingers."},
-        {"id": "p3-twinkle-twinkle", "title": "Twinkle Twinkle Little Star", "artist": "Traditional", "bpm": 80, "seconds": 36, "desc": "C position, with one stretch up to A."},
-        {"id": "p3-ode-to-joy", "title": "Ode to Joy", "artist": "Ludwig van Beethoven", "bpm": 80, "seconds": 48, "desc": "C position. Steps, with two quick pairs."},
-        {"id": "p3-frere-jacques", "title": "Frère Jacques", "artist": "Traditional", "bpm": 72, "seconds": 27, "desc": "C position. Includes quick eighth notes."},
-        {"id": "p3-when-the-saints", "title": "When the Saints Go Marching In", "artist": "Traditional", "bpm": 84, "seconds": 46, "desc": "C position. Starts after one beat; long held notes."}
-      ]},
-      {"level": 4, "title": "Triads", "goal": "C, F and G chords and their inversions.", "songs": [
-        {"id": "p4-c-triad-inversions", "title": "C triad and inversions", "bpm": 60, "seconds": 32, "desc": "Root position, then both inversions."},
-        {"id": "p4-f-triad-inversions", "title": "F triad and inversions", "bpm": 60, "seconds": 32, "desc": "Root position, then both inversions."},
-        {"id": "p4-g-triad-inversions", "title": "G triad and inversions", "bpm": 60, "seconds": 32, "desc": "Root position, then both inversions."},
-        {"id": "p4-c-f-g-chords", "title": "C, F and G chords", "bpm": 72, "seconds": 40, "desc": "Change chords while moving the hand very little."}
-      ]},
-      {"level": 5, "title": "Hands together", "goal": "A bass note under the melody.", "songs": [
-        {"id": "p5-hands-together-in-c", "title": "Hands together in C", "bpm": 66, "seconds": 29, "desc": "One long left-hand note under each bar."},
-        {"id": "p5-ode-to-joy-hands-together", "title": "Ode to Joy, hands together", "artist": "Ludwig van Beethoven", "bpm": 72, "seconds": 27, "desc": "Left hand C or G under the first two lines."},
-        {"id": "p5-twinkle-hands-together", "title": "Twinkle Twinkle, hands together", "artist": "Traditional", "bpm": 80, "seconds": 36, "desc": "Left hand C, F and G under the tune."}
-      ]}
-    ]}
+    {
+      "instrument": "guitar",
+      "title": "Guitar",
+      "levels": [
+        {
+          "level": 1,
+          "title": "Open strings",
+          "goal": "Find and pick each string, slowly.",
+          "songs": [
+            {
+              "id": "g1-open-low-e",
+              "title": "Open low E string",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "String 6, the thickest. Long notes, then one per beat."
+            },
+            {
+              "id": "g1-open-a",
+              "title": "Open A string",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "String 5. Long notes, then one per beat."
+            },
+            {
+              "id": "g1-open-d",
+              "title": "Open D string",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "String 4. Long notes, then one per beat."
+            },
+            {
+              "id": "g1-open-g",
+              "title": "Open G string",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "String 3. Long notes, then one per beat."
+            },
+            {
+              "id": "g1-open-b",
+              "title": "Open B string",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "String 2. Long notes, then one per beat."
+            },
+            {
+              "id": "g1-open-high-e",
+              "title": "Open high e string",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "String 1, the thinnest. Long notes, then one per beat."
+            },
+            {
+              "id": "g1-all-six",
+              "title": "All six open strings",
+              "bpm": 70,
+              "seconds": 34,
+              "desc": "Every open string, low to high and back."
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "title": "First frets",
+          "goal": "C D E F G on the top three strings.",
+          "songs": [
+            {
+              "id": "g2-high-e-efg",
+              "title": "High e string: E F G",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Open, fret 1 and fret 3 on the high e string."
+            },
+            {
+              "id": "g2-b-string-bcd",
+              "title": "B string: B C D",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Open, fret 1 and fret 3 on the B string."
+            },
+            {
+              "id": "g2-g-string-gab",
+              "title": "G string: G A, then B",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Open G, fret 2, then over to the open B string."
+            },
+            {
+              "id": "g2-c-to-g",
+              "title": "C D E F G",
+              "bpm": 66,
+              "seconds": 29,
+              "desc": "Five notes across two strings, up and down."
+            },
+            {
+              "id": "g2-five-note-study",
+              "title": "Five-note study",
+              "bpm": 70,
+              "seconds": 27,
+              "desc": "A short tune made only of C D E F G."
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "title": "First tunes",
+          "goal": "Short well-known melodies in first position.",
+          "songs": [
+            {
+              "id": "g3-mary-had-a-little-lamb",
+              "title": "Mary Had a Little Lamb",
+              "artist": "Traditional",
+              "bpm": 80,
+              "seconds": 24,
+              "desc": "Key of C. Mostly three notes on the top two strings."
+            },
+            {
+              "id": "g3-twinkle-twinkle",
+              "title": "Twinkle Twinkle Little Star",
+              "artist": "Traditional",
+              "bpm": 80,
+              "seconds": 36,
+              "desc": "Key of G. Starts on the open G string."
+            },
+            {
+              "id": "g3-ode-to-joy",
+              "title": "Ode to Joy",
+              "artist": "Ludwig van Beethoven",
+              "bpm": 80,
+              "seconds": 48,
+              "desc": "Key of C. Steps up and down, with two quick pairs."
+            },
+            {
+              "id": "g3-frere-jacques",
+              "title": "Frère Jacques",
+              "artist": "Traditional",
+              "bpm": 72,
+              "seconds": 27,
+              "desc": "Key of G. Includes quick eighth notes."
+            },
+            {
+              "id": "g3-when-the-saints",
+              "title": "When the Saints Go Marching In",
+              "artist": "Traditional",
+              "bpm": 84,
+              "seconds": 46,
+              "desc": "Key of C. Starts after one beat; long held notes."
+            },
+            {
+              "id": "g3-happy-birthday",
+              "title": "Happy Birthday",
+              "artist": "Patty & Mildred J. Hill",
+              "bpm": 80,
+              "seconds": 20,
+              "desc": "Key of C, in 3/4. Starts with a quick two-note pickup."
+            },
+            {
+              "id": "g3-jana-gana-mana",
+              "title": "Jana Gana Mana",
+              "artist": "Rabindranath Tagore",
+              "bpm": 110,
+              "seconds": 59,
+              "desc": "India's national anthem, in C on the low strings."
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "title": "Open chords",
+          "goal": "One chord at a time, a strum on every beat.",
+          "songs": [
+            {
+              "id": "g4-chord-em",
+              "title": "Em chord",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Two fingers, all six strings."
+            },
+            {
+              "id": "g4-chord-am",
+              "title": "Am chord",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Three fingers. Strum from the A string."
+            },
+            {
+              "id": "g4-chord-c",
+              "title": "C chord",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Three fingers. Strum from the A string."
+            },
+            {
+              "id": "g4-chord-g",
+              "title": "G chord",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Three fingers, all six strings."
+            },
+            {
+              "id": "g4-chord-d",
+              "title": "D chord",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Three fingers. Strum the top four strings."
+            },
+            {
+              "id": "g4-chord-e",
+              "title": "E chord",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "The Em shape plus one finger."
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "title": "Chord changes",
+          "goal": "Switch between chords in time.",
+          "songs": [
+            {
+              "id": "g5-change-em-g",
+              "title": "Em to G",
+              "bpm": 70,
+              "seconds": 45,
+              "desc": "A change every bar: one strum, then two, then four."
+            },
+            {
+              "id": "g5-change-am-em",
+              "title": "Am to Em",
+              "bpm": 70,
+              "seconds": 45,
+              "desc": "A change every bar: one strum, then two, then four."
+            },
+            {
+              "id": "g5-change-c-g",
+              "title": "C to G",
+              "bpm": 70,
+              "seconds": 45,
+              "desc": "A change every bar: one strum, then two, then four."
+            },
+            {
+              "id": "g5-change-g-d",
+              "title": "G to D",
+              "bpm": 70,
+              "seconds": 45,
+              "desc": "A change every bar: one strum, then two, then four."
+            },
+            {
+              "id": "g5-change-am-c-g-em",
+              "title": "Am - C - G - Em",
+              "bpm": 70,
+              "seconds": 45,
+              "desc": "Four chords in a loop: one strum, then two, then four."
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "title": "Strumming songs",
+          "goal": "Chords and strumming together.",
+          "songs": [
+            {
+              "id": "g6-four-chord-song",
+              "title": "Four-chord song",
+              "bpm": 80,
+              "seconds": 51,
+              "desc": "G D Em C: a verse and a chorus."
+            },
+            {
+              "id": "g6-down-up-groove",
+              "title": "Down-up groove",
+              "bpm": 70,
+              "seconds": 45,
+              "desc": "Em C G D, adding up strums between beats."
+            },
+            {
+              "id": "g6-waltz-in-g",
+              "title": "Waltz in G",
+              "bpm": 90,
+              "seconds": 32,
+              "desc": "G C D in three-four time."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instrument": "piano",
+      "title": "Piano",
+      "levels": [
+        {
+          "level": 1,
+          "title": "Right hand, C position",
+          "goal": "Five fingers on C D E F G.",
+          "songs": [
+            {
+              "id": "p1-five-finger-walk",
+              "title": "Five-finger walk",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Right thumb on middle C. Up to G and back."
+            },
+            {
+              "id": "p1-steps-and-skips",
+              "title": "Steps and skips",
+              "bpm": 66,
+              "seconds": 29,
+              "desc": "Steps to the next key, skips over one."
+            },
+            {
+              "id": "p1-five-finger-waltz",
+              "title": "Five-finger waltz",
+              "bpm": 72,
+              "seconds": 30,
+              "desc": "Three-four time in the C position."
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "title": "Left hand, C position",
+          "goal": "The same five notes, an octave lower.",
+          "songs": [
+            {
+              "id": "p2-left-hand-walk",
+              "title": "Left-hand walk",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Left finger 5 on C. Up to G and back."
+            },
+            {
+              "id": "p2-left-hand-thumb-leads",
+              "title": "Thumb leads",
+              "bpm": 66,
+              "seconds": 29,
+              "desc": "Starts from the left thumb on G."
+            },
+            {
+              "id": "p2-left-hand-waltz",
+              "title": "Left-hand waltz",
+              "bpm": 72,
+              "seconds": 30,
+              "desc": "Broken chords, then a short tune."
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "title": "First tunes",
+          "goal": "Well-known melodies, right hand.",
+          "songs": [
+            {
+              "id": "p3-mary-had-a-little-lamb",
+              "title": "Mary Had a Little Lamb",
+              "artist": "Traditional",
+              "bpm": 80,
+              "seconds": 24,
+              "desc": "C position. Mostly three fingers."
+            },
+            {
+              "id": "p3-twinkle-twinkle",
+              "title": "Twinkle Twinkle Little Star",
+              "artist": "Traditional",
+              "bpm": 80,
+              "seconds": 36,
+              "desc": "C position, with one stretch up to A."
+            },
+            {
+              "id": "p3-ode-to-joy",
+              "title": "Ode to Joy",
+              "artist": "Ludwig van Beethoven",
+              "bpm": 80,
+              "seconds": 48,
+              "desc": "C position. Steps, with two quick pairs."
+            },
+            {
+              "id": "p3-frere-jacques",
+              "title": "Frère Jacques",
+              "artist": "Traditional",
+              "bpm": 72,
+              "seconds": 27,
+              "desc": "C position plus a reach up to A. Quick eighth notes."
+            },
+            {
+              "id": "p3-when-the-saints",
+              "title": "When the Saints Go Marching In",
+              "artist": "Traditional",
+              "bpm": 84,
+              "seconds": 46,
+              "desc": "C position. Starts after one beat; long held notes."
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "title": "Triads",
+          "goal": "C, F and G chords and their inversions.",
+          "songs": [
+            {
+              "id": "p4-c-triad-inversions",
+              "title": "C triad and inversions",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Root position, then both inversions."
+            },
+            {
+              "id": "p4-f-triad-inversions",
+              "title": "F triad and inversions",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Root position, then both inversions."
+            },
+            {
+              "id": "p4-g-triad-inversions",
+              "title": "G triad and inversions",
+              "bpm": 60,
+              "seconds": 32,
+              "desc": "Root position, then both inversions."
+            },
+            {
+              "id": "p4-c-f-g-chords",
+              "title": "C, F and G chords",
+              "bpm": 72,
+              "seconds": 40,
+              "desc": "Change chords while moving the hand very little."
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "title": "Hands together",
+          "goal": "A bass note under the melody.",
+          "songs": [
+            {
+              "id": "p5-hands-together-in-c",
+              "title": "Hands together in C",
+              "bpm": 66,
+              "seconds": 29,
+              "desc": "One long left-hand note under each bar."
+            },
+            {
+              "id": "p5-ode-to-joy-hands-together",
+              "title": "Ode to Joy, hands together",
+              "artist": "Ludwig van Beethoven",
+              "bpm": 72,
+              "seconds": 27,
+              "desc": "Left hand C or G under the first two lines."
+            },
+            {
+              "id": "p5-twinkle-hands-together",
+              "title": "Twinkle Twinkle, hands together",
+              "artist": "Traditional",
+              "bpm": 80,
+              "seconds": 36,
+              "desc": "Left hand C, F and G under the tune."
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

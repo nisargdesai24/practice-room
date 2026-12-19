@@ -1,0 +1,256 @@
+{
+ "id": "g3-happy-birthday",
+ "title": "Happy Birthday",
+ "artist": "Patty & Mildred J. Hill",
+ "instrument": "guitar",
+ "bpm": 80,
+ "timeSig": [
+  3,
+  4
+ ],
+ "countInBars": 1,
+ "tuning": [
+  40,
+  45,
+  50,
+  55,
+  59,
+  64
+ ],
+ "level": 3,
+ "tags": [
+  "guitar",
+  "melody",
+  "public-domain"
+ ],
+ "source": "builtin",
+ "sections": [
+  {
+   "name": "Line 1",
+   "startBeat": 0,
+   "endBeat": 12
+  },
+  {
+   "name": "Line 2",
+   "startBeat": 12,
+   "endBeat": 27
+  }
+ ],
+ "notes": [
+  {
+   "beat": 2.0,
+   "dur": 0.5,
+   "midi": 55,
+   "string": 3,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 2.5,
+   "dur": 0.5,
+   "midi": 55,
+   "string": 3,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 3.0,
+   "dur": 1,
+   "midi": 57,
+   "string": 3,
+   "fret": 2,
+   "finger": 2
+  },
+  {
+   "beat": 4.0,
+   "dur": 1,
+   "midi": 55,
+   "string": 3,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 5.0,
+   "dur": 1,
+   "midi": 60,
+   "string": 2,
+   "fret": 1,
+   "finger": 1
+  },
+  {
+   "beat": 6.0,
+   "dur": 2,
+   "midi": 59,
+   "string": 2,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 8.0,
+   "dur": 0.5,
+   "midi": 55,
+   "string": 3,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 8.5,
+   "dur": 0.5,
+   "midi": 55,
+   "string": 3,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 9.0,
+   "dur": 1,
+   "midi": 57,
+   "string": 3,
+   "fret": 2,
+   "finger": 2
+  },
+  {
+   "beat": 10.0,
+   "dur": 1,
+   "midi": 55,
+   "string": 3,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 11.0,
+   "dur": 1,
+   "midi": 62,
+   "string": 2,
+   "fret": 3,
+   "finger": 3
+  },
+  {
+   "beat": 12.0,
+   "dur": 2,
+   "midi": 60,
+   "string": 2,
+   "fret": 1,
+   "finger": 1
+  },
+  {
+   "beat": 14.0,
+   "dur": 0.5,
+   "midi": 55,
+   "string": 3,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 14.5,
+   "dur": 0.5,
+   "midi": 55,
+   "string": 3,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 15.0,
+   "dur": 1,
+   "midi": 67,
+   "string": 1,
+   "fret": 3,
+   "finger": 3
+  },
+  {
+   "beat": 16.0,
+   "dur": 1,
+   "midi": 64,
+   "string": 1,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 17.0,
+   "dur": 1,
+   "midi": 60,
+   "string": 2,
+   "fret": 1,
+   "finger": 1
+  },
+  {
+   "beat": 18.0,
+   "dur": 1,
+   "midi": 59,
+   "string": 2,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 19.0,
+   "dur": 1,
+   "midi": 57,
+   "string": 3,
+   "fret": 2,
+   "finger": 2
+  },
+  {
+   "beat": 20.0,
+   "dur": 0.5,
+   "midi": 65,
+   "string": 1,
+   "fret": 1,
+   "finger": 1
+  },
+  {
+   "beat": 20.5,
+   "dur": 0.5,
+   "midi": 65,
+   "string": 1,
+   "fret": 1,
+   "finger": 1
+  },
+  {
+   "beat": 21.0,
+   "dur": 1,
+   "midi": 64,
+   "string": 1,
+   "fret": 0,
+   "finger": null
+  },
+  {
+   "beat": 22.0,
+   "dur": 1,
+   "midi": 60,
+   "string": 2,
+   "fret": 1,
+   "finger": 1
+  },
+  {
+   "beat": 23.0,
+   "dur": 1,
+   "midi": 62,
+   "string": 2,
+   "fret": 3,
+   "finger": 3
+  },
+  {
+   "beat": 24.0,
+   "dur": 3,
+   "midi": 60,
+   "string": 2,
+   "fret": 1,
+   "finger": 1
+  }
+ ],
+ "chords": [],
+ "text": [
+  {
+   "beat": 0,
+   "text": "Key of C, in 3/4: wait two beats, then G G"
+  },
+  {
+   "beat": 12,
+   "text": "Next line jumps to high G: 1st string, 3rd fret"
+  },
+  {
+   "beat": 18,
+   "text": "F: 1st string, 1st fret"
+  }
+ ]
+}

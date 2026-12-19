@@ -8,11 +8,12 @@ import { validateSong, SongFormatError } from '../model.js';
 import { parseText } from './text.js';
 import { importMusicXML, listZip, decodeXmlBytes } from './musicxml.js';
 import { importMidi } from './midi.js';
+import { looksLikePack, parsePack } from './pack.js';
 
-export const ACCEPT = '.musicxml,.xml,.mxl,.mid,.midi,.kar,.rmi,.gp,.gp3,.gp4,.gp5,.gpx,.txt';
+export const ACCEPT = '.musicxml,.xml,.mxl,.mid,.midi,.kar,.rmi,.gp,.gp3,.gp4,.gp5,.gpx,.txt,.json';
 export const MAX_BYTES = 30 * 1024 * 1024;
 
-const SUPPORTED = 'MusicXML (.musicxml, .xml, .mxl), MIDI (.mid), Guitar Pro (.gp, .gp3-.gp5, .gpx) or a practice text file (.txt)';
+const SUPPORTED = 'MusicXML (.musicxml, .xml, .mxl), MIDI (.mid), Guitar Pro (.gp, .gp3-.gp5, .gpx), a practice text file (.txt) or a course pack from your teacher (.json)';
 
 const ascii = (b, o, n) => { let s = ''; for (let i = 0; i < n && o + i < b.length; i++) s += String.fromCharCode(b[o + i]); return s; };
 
@@ -28,7 +29,7 @@ function textHead(b) {
 }
 
 /**
- * What kind of file this is: 'musicxml' | 'mxl' | 'midi' | 'guitarpro' | 'text'.
+ * What kind of file this is: 'musicxml' | 'mxl' | 'midi' | 'guitarpro' | 'text' | 'pack'.
  * Throws SongFormatError naming the problem for anything else.
  */
 export function detectKind(bytes, fileName = '') {
@@ -66,6 +67,12 @@ export function detectKind(bytes, fileName = '') {
     throw new SongFormatError(`This file type isn't supported. Use ${SUPPORTED}.`);
   }
   const trimmed = head.trimStart();
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    if (looksLikePack(head)) return 'pack';
+    // A hand-made pack may put "format" after a long title or list; the pack reader then decides.
+    if (b.length > 4000 && trimmed.startsWith('{') && !/"format"\s*:/.test(head)) return 'pack';
+    throw new SongFormatError(`This JSON file isn't a Practice Room course pack. Use ${SUPPORTED}.`);
+  }
   if (trimmed.startsWith('<')) {
     if (/<score-(partwise|timewise)[\s>]|<!DOCTYPE\s+score-(partwise|timewise)\s/.test(head)) return 'musicxml';
     if (/<(!DOCTYPE\s+)?html/i.test(trimmed.slice(0, 300))) throw new SongFormatError('This is a web page, not a score. Save the MusicXML file itself and import that.');
@@ -78,11 +85,15 @@ export function detectKind(bytes, fileName = '') {
   throw new SongFormatError(`This file type isn't supported. Use ${SUPPORTED}.`);
 }
 
-/** Import from raw bytes. opts.fileName is used for the title fallback and for type detection. */
+/**
+ * Import from raw bytes. opts.fileName is used for the title fallback and for type detection.
+ * A course pack resolves { kind: 'pack', pack, songs, warnings } instead of { song, ... }: many lessons at once.
+ */
 export async function importBytes(bytes, opts = {}) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const fileName = opts.fileName || '';
   const kind = detectKind(b, fileName);
+  if (kind === 'pack') return parsePack(decodeXmlBytes(b), { fileName });
   let result;
   if (kind === 'text') {
     result = parseText(decodeXmlBytes(b), { fileName });
@@ -109,7 +120,8 @@ export async function importBytes(bytes, opts = {}) {
 
 /**
  * Import a File (or Blob with a name) chosen by the user.
- * Resolves { song, warnings, kind, parts, part }; rejects with a SongFormatError whose message can be shown as is.
+ * Resolves { song, warnings, kind, parts, part } (a course pack: { kind: 'pack', pack, songs, warnings });
+ * rejects with a SongFormatError whose message can be shown as is.
  */
 export async function importFile(file, opts = {}) {
   if (!file || typeof file.arrayBuffer !== 'function') throw new SongFormatError('No file was chosen.');

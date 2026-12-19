@@ -10,6 +10,7 @@ const STD_TUNING = [40, 45, 50, 55, 59, 64];
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const HIT_FRAC = 0.22;
 const VISIBLE_BEATS = 7;
+const MISS_FILL = '#b8404f'; // darker than the low E string's red, and a missed gem also gets a ring and a cross
 
 /** Spread chord notes over strings (low to high), keeping frets small. Used when a chord has no tab. */
 export function voiceChord(midis, tuning = STD_TUNING, maxFret = 12) {
@@ -73,9 +74,18 @@ export function prepareItems(song, targets) {
       parts = tabbed.filter((n) => !want.size || want.has(Math.round(n.midi))).map((n) => ({ string: n.string, fret: n.fret, midi: n.midi }));
     }
     if (!parts.length) parts = voiceChord(midis, tuning);
-    items.push({ id: tg.id, t, beat: tg.beat, durSec, kind: 'chord', parts, name: tg.name || '', midis });
+    items.push({ id: tg.id, t, beat: tg.beat, durSec, kind: 'chord', parts, name: tg.name || '', midis, strum: tg.strum || null });
   }
   items.sort((a, b) => a.t - b.t);
+  // strumming songs (any up-strum) show a down/up arrow on every chord; a run of the same chord names only its first
+  const strums = items.some((it) => it.strum === 'up');
+  let prev = null;
+  for (const it of items) {
+    if (it.kind !== 'chord') { prev = null; continue; }
+    it.arrow = strums ? (it.strum === 'up' ? 'up' : 'down') : null;
+    it.showName = !!it.name && !(prev && prev.name === it.name && it.t - prev.t <= 4 * spb + 1e-6);
+    prev = it;
+  }
   return items;
 }
 
@@ -166,11 +176,11 @@ export function createHighway(canvas, { song, targets = [], options = {} } = {})
     marks.set(id, result, now, extra);
     const it = items.find((x) => x.id === id);
     if (!it) return;
-    if (result !== 'miss') {
-      const strings = it.parts.length ? it.parts.map((p) => p.string) : [1, nStr];
-      const ys = strings.map(laneY);
-      marks.addEffect({ at: now, result, y: (Math.min(...ys) + Math.max(...ys)) / 2, span: Math.max(...ys) - Math.min(...ys), color: JUDGE[result]?.color || '#5cf29a' });
-    }
+    // every judgement, misses too, gets a word at the hit line right away
+    const strings = it.parts.length ? it.parts.map((p) => p.string) : [1, nStr];
+    const ys = strings.map(laneY);
+    marks.addEffect({ at: now, result, y: (Math.min(...ys) + Math.max(...ys)) / 2, span: Math.max(...ys) - Math.min(...ys),
+      color: JUDGE[result]?.color || '#5cf29a', chord: it.kind === 'chord' && !!it.name });
   }
 
   function render(songT, st = {}) {
@@ -209,13 +219,13 @@ export function createHighway(canvas, { song, targets = [], options = {} } = {})
       ctx.beginPath(); ctx.moveTo(x, laneTop); ctx.lineTo(x, laneBot); ctx.stroke();
       if (isBar && b >= 0) { ctx.fillStyle = THEME.muted; ctx.fillText(String(Math.round(barPos) + 1), x, laneBot + 3); }
     }
-    // section names
+    // section names, under the lanes beside the bar number (at the top they hid under the hint caption)
     if (Array.isArray(curSong?.sections) && curSong.sections.length > 1) {
-      ctx.font = `700 12px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.font = `700 11px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       for (const sec of curSong.sections) {
         const x = xAt(sec.startBeat * spb, songT);
         if (x < -80 || x > l.w) continue;
-        ctx.fillStyle = THEME.accent; ctx.fillText(sec.name, x + 5, 4);
+        ctx.fillStyle = THEME.accent; ctx.fillText(sec.name, x + 12, laneBot + 3);
       }
     }
 
@@ -253,8 +263,9 @@ export function createHighway(canvas, { song, targets = [], options = {} } = {})
     for (const fx of marks.liveEffects(now, 800)) {
       const p = (now - fx.at) / 800;
       const a = 1 - easeOut(p);
-      if (!rm) {
-        ctx.strokeStyle = withAlpha(fx.color.startsWith('#') ? fx.color : '#5cf29a', a);
+      const col = fx.color.startsWith('#') ? fx.color : '#5cf29a';
+      if (!rm && fx.result !== 'miss') {
+        ctx.strokeStyle = withAlpha(col, a);
         ctx.lineWidth = 3;
         const rad = l.r * (1 + easeOut(p) * 1.6);
         ctx.beginPath(); ctx.ellipse(l.hitX, fx.y, rad, rad + fx.span / 2, 0, 0, Math.PI * 2); ctx.stroke();
@@ -262,16 +273,22 @@ export function createHighway(canvas, { song, targets = [], options = {} } = {})
       const label = JUDGE[fx.result]?.label || '';
       ctx.font = `800 ${Math.round(clamp(l.r * 0.95, 13, 20))}px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = withAlpha('#5cf29a', a);
       const rise = rm ? 0 : easeOut(p) * l.laneGap * 0.8;
-      ctx.fillText(label, l.hitX + l.dir * (l.r * 2.2), fx.y - fx.span / 2 - l.r * 0.6 - rise);
+      // above the chord name row for named chords; dark outline so it reads over any gem
+      const ly = Math.max(14, fx.y - fx.span / 2 - l.r * (fx.chord ? 2.5 : 0.6) - rise);
+      const lx = l.hitX + l.dir * (l.r * 2.2);
+      ctx.lineWidth = 4; ctx.strokeStyle = `rgba(14,11,9,${(0.85 * a).toFixed(3)})`; ctx.lineJoin = 'round';
+      ctx.strokeText(label, lx, ly);
+      ctx.fillStyle = withAlpha(col, a);
+      ctx.fillText(label, lx, ly);
     }
 
     // detected note bubble at the hit line
     const det = st.detected;
     if (det && Number.isFinite(det.midi)) {
-      const nm = det.name || noteName(det.midi);
       const match = !!det.match;
+      // a wrong note says what was wanted: 'F4 · want E4'
+      const nm = (det.name || noteName(det.midi)) + (!match && det.want ? ` · want ${det.want}` : '');
       ctx.font = `800 ${Math.round(clamp(l.topPad * 0.42, 12, 18))}px ${FONT}`;
       const tw = ctx.measureText(nm).width + 18;
       const bh = clamp(l.topPad * 0.62, 18, 30);
@@ -290,7 +307,8 @@ export function createHighway(canvas, { song, targets = [], options = {} } = {})
     let scale = 1;
     if (mk) {
       const age = (now - mk.at) / 1000;
-      if (mk.result === 'miss') { colorOverride = JUDGE.miss.color; alpha = Math.max(0.28, 1 - age * 1.4); }
+      // a miss turns into a dark red disc with a bright red ring and a cross, unlike the low E string gem
+      if (mk.result === 'miss') { colorOverride = MISS_FILL; alpha = Math.max(0.4, 1 - age * 1.2); }
       else { alpha = Math.max(0, 1 - age * 4); scale = 1 + (rm ? 0 : age * 1.5); if (alpha <= 0) return; }
     } else if ((x - l.hitX) * l.dir < -l.r * 1.5) {
       alpha = 0.55; // passed and not judged yet (late window)
@@ -318,16 +336,22 @@ export function createHighway(canvas, { song, targets = [], options = {} } = {})
       ctx.fillStyle = colorOverride ? withAlpha(colorOverride, 0.25) : (isNext ? 'rgba(255,181,71,0.22)' : 'rgba(255,236,214,0.10)');
       ctx.fill();
       ctx.lineWidth = isNext ? 3 : 2;
-      ctx.strokeStyle = colorOverride || (isNext ? THEME.accent : 'rgba(255,236,214,0.55)');
+      ctx.strokeStyle = mk?.result === 'miss' ? JUDGE.miss.color : (colorOverride || (isNext ? THEME.accent : 'rgba(255,236,214,0.55)'));
       ctx.stroke();
       ctx.restore();
-      for (const p of it.parts) drawGem(ctx, x, laneY(p.string), l.r * 0.78 * scale, p, colorOverride, false, 0);
-      if (it.name) {
-        ctx.font = `800 ${Math.round(clamp(l.r * 1.0, 13, 22))}px ${FONT}`;
+      for (const p of it.parts) drawGem(ctx, x, laneY(p.string), l.r * 0.78 * scale, p, colorOverride, false, 0, mk?.result === 'miss');
+      const nameCol = mk?.result === 'miss' ? JUDGE.miss.color : (colorOverride || (isNext ? THEME.accent : THEME.text));
+      const fs = Math.round(clamp(l.r * 1.0, 13, 22));
+      let nameW = 0;
+      if (it.name && (it.showName ?? true)) {
+        ctx.font = `800 ${fs}px ${FONT}`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.fillStyle = colorOverride || (isNext ? THEME.accent : THEME.text);
+        ctx.fillStyle = nameCol;
         ctx.fillText(it.name, x, yTop - 4);
+        nameW = ctx.measureText(it.name).width;
       }
+      if (it.arrow) drawArrow(ctx, nameW ? x + nameW / 2 + fs * 0.45 : x, yTop - 4 - fs * 0.5, fs * 0.9, it.arrow,
+        it.arrow === 'up' ? (mk?.result === 'miss' ? JUDGE.miss.color : THEME.accent2) : nameCol);
     } else {
       const p = it.parts[0];
       const y = laneY(p.string);
@@ -338,12 +362,24 @@ export function createHighway(canvas, { song, targets = [], options = {} } = {})
         const xa = Math.min(x, tailEnd), xb = Math.max(x, tailEnd);
         rrect(ctx, xa, y - th / 2, xb - xa, th, th / 2); ctx.fill();
       }
-      drawGem(ctx, x, y, l.r * scale, p, colorOverride, isNext, pulse);
+      drawGem(ctx, x, y, l.r * scale, p, colorOverride, isNext, pulse, mk?.result === 'miss');
     }
     ctx.restore();
   }
 
-  function drawGem(ctx, x, y, r, part, colorOverride, isNext, pulse) {
+  // strum direction as the hand moves: down = towards the floor, up = back up (up-strums in the accent colour)
+  function drawArrow(ctx, x, yMid, size, dir, col) {
+    const half = size / 2, head = size * 0.38, s = dir === 'up' ? -1 : 1;
+    ctx.save();
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, size * 0.16); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, yMid - s * half); ctx.lineTo(x, yMid + s * half);
+    ctx.moveTo(x - head, yMid + s * (half - head)); ctx.lineTo(x, yMid + s * half); ctx.lineTo(x + head, yMid + s * (half - head));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGem(ctx, x, y, r, part, colorOverride, isNext, pulse, missed = false) {
     const col = colorOverride || stringColor(part.string);
     ctx.save();
     if (isNext) { ctx.shadowColor = col; ctx.shadowBlur = 16 + pulse * 18; }
@@ -353,9 +389,14 @@ export function createHighway(canvas, { song, targets = [], options = {} } = {})
     g.addColorStop(1, col);
     ctx.fillStyle = g; ctx.fill();
     ctx.restore();
-    ctx.lineWidth = isNext ? 3 : 1.5;
-    ctx.strokeStyle = isNext ? '#fff7ec' : 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = isNext || missed ? 3 : 1.5;
+    ctx.strokeStyle = missed ? JUDGE.miss.color : isNext ? '#fff7ec' : 'rgba(0,0,0,0.35)';
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    if (missed) {
+      const k = r * 0.5;
+      ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,247,236,0.9)';
+      ctx.beginPath(); ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k); ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k); ctx.stroke();
+    }
     if (Number.isFinite(part.fret)) {
       const txt = String(part.fret);
       ctx.font = `800 ${Math.round(r * (txt.length > 1 ? 0.95 : 1.15))}px ${FONT}`;

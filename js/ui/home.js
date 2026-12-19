@@ -2,12 +2,13 @@
 
 import { h, icon, starsEl, pct, segmented, clear } from './dom.js';
 import { getSettings, setSettings, getProgress, lastPlayed, listImports } from '../store.js';
-import { loadIndex, levelsFor, hydrate, displayTitle } from './catalog.js';
+import { loadIndex, levelsFor, hydrate, displayTitle, nextSongId, packOrder } from './catalog.js';
+import { practiceText } from './setup.js';
 
 function bestLine(id) {
   const p = getProgress(id);
   if (p.best) return { stars: p.best.stars, text: `Best ${pct(p.best.accuracy)} %` };
-  if (p.practice) return { stars: 0, text: `Practised · ${pct(p.practice.accuracy)} % at ${Math.round(p.practice.speed * 100)} %` };
+  if (p.practice) return { stars: 0, text: practiceText(p.practice) };
   return { stars: 0, text: 'Not played yet' };
 }
 
@@ -55,6 +56,12 @@ export async function mount(el, { app, alive }) {
       try { const imp = (await listImports()).find((s) => s.id === id); if (imp) entry = { id, title: imp.title, instrument: imp.instrument, bpm: imp.bpm }; } catch { /* ignore */ }
     }
     let label = 'Continue';
+    // the last song is mastered (3 stars): point at the next one instead
+    if (entry && getProgress(entry.id).best?.stars === 3) {
+      const nid = await nextSongId(entry.id);
+      const next = nid && (index?.entries.find((e) => e.id === nid) || (await listImports().catch(() => [])).find((s) => s.id === nid));
+      if (next) { entry = { id: nid, title: next.title, instrument: next.instrument, bpm: next.bpm }; label = 'Continue · next lesson'; }
+    }
     if (!entry && index?.entries.length) {
       const inst = tab === 'piano' ? 'piano' : 'guitar';
       entry = levelsFor(index.entries, inst)[0]?.songs[0] || index.entries[0];
@@ -62,10 +69,13 @@ export async function mount(el, { app, alive }) {
     }
     if (!entry || !alive()) return;
     const b = bestLine(entry.id);
+    const inst = entry.instrument === 'piano' ? 'piano' : 'guitar';
+    clear(cont);
     cont.append(h('a', { class: 'continue-card', href: `#/song/${encodeURIComponent(entry.id)}` },
       h('span', { class: 'cc-play' }, icon('play')),
       h('span', { class: 'cc-text' },
-        h('span', { class: 'cc-label' }, label),
+        // say which instrument the lesson is for: a piano student's first tap must not open a guitar lesson
+        h('span', { class: 'cc-label' }, icon(inst, 'sm'), label === 'Start here' ? `${label} · ${inst === 'piano' ? 'Piano' : 'Guitar'}` : label),
         h('span', { class: 'cc-title' }, displayTitle(entry)),
         h('span', { class: 'cc-meta' }, b.text))));
   }
@@ -94,6 +104,7 @@ export async function mount(el, { app, alive }) {
           h('span', { class: 'level-num' }, `Level ${lv.level}`),
           lv.title ? h('h2', null, lv.title) : null,
           h('span', { class: 'level-stars', title: `${earned} of ${max} stars` }, icon('star'), `${earned} / ${max}`)),
+        lv.goal ? h('p', { class: 'level-goal' }, lv.goal) : null,
         h('div', { class: 'level-bar', role: 'presentation' }, h('span', { style: { width: `${max ? (earned / max) * 100 : 0}%` } })),
         grid));
     }
@@ -121,10 +132,48 @@ export async function mount(el, { app, alive }) {
         h('p', null, 'Bring your own MusicXML, MIDI, Guitar Pro or text exercises. They stay in this browser.'),
         h('a', { class: 'btn primary', href: '#/import' }, icon('import'), 'Import songs')));
     } else {
+      // course packs first, part by part in the teacher's order (like the course levels), then loose songs
+      const packs = new Map();
+      for (const s of list.filter((x) => x.pack?.id).sort(packOrder)) {
+        const p = packs.get(s.pack.id) || { title: s.pack.title || 'Course pack', groups: new Map() };
+        const key = s.pack.groupIndex ?? 0;
+        const g = p.groups.get(key) || { title: s.pack.group || `Part ${key + 1}`, songs: [] };
+        g.songs.push(s);
+        p.groups.set(key, g);
+        packs.set(s.pack.id, p);
+      }
+      const loose = list.filter((x) => !x.pack?.id);
+      const lessons = list.length - loose.length;
+      const count = [
+        lessons ? `${lessons} lesson${lessons === 1 ? '' : 's'} from ${packs.size === 1 ? 'a course pack' : `${packs.size} course packs`}` : null,
+        loose.length ? `${loose.length} song${loose.length === 1 ? '' : 's'}` : null,
+      ].filter(Boolean).join(' · ');
       wrap.append(h('div', { class: 'files-head' },
-        h('p', { class: 'muted' }, `${list.length} song${list.length === 1 ? '' : 's'} in this browser`),
+        h('p', { class: 'muted' }, `${count} in this browser`),
         h('a', { class: 'btn ghost', href: '#/import' }, icon('import'), 'Import more')));
-      wrap.append(h('div', { class: 'cards' }, list.map((s) => songCard({ id: s.id, title: s.title, artist: s.artist, instrument: s.instrument, bpm: s.bpm }))));
+      const card = (s, group) => songCard({ id: s.id, title: s.title, artist: s.artist && s.artist !== group ? s.artist : '', instrument: s.instrument, bpm: s.bpm });
+      for (const p of packs.values()) {
+        const levels = h('div', { class: 'levels pack' });
+        if (packs.size > 1 || loose.length) levels.append(h('h2', { class: 'pack-title' }, p.title));
+        let n = 0;
+        for (const g of p.groups.values()) {
+          n++;
+          const earned = g.songs.reduce((a, s) => a + (getProgress(s.id).best?.stars || 0), 0);
+          const max = g.songs.length * 3;
+          levels.append(h('section', { class: 'level' },
+            h('div', { class: 'level-head' },
+              h('span', { class: 'level-num' }, `Part ${n}`),
+              h('h2', null, g.title),
+              h('span', { class: 'level-stars', title: `${earned} of ${max} stars` }, icon('star'), `${earned} / ${max}`)),
+            h('div', { class: 'level-bar', role: 'presentation' }, h('span', { style: { width: `${max ? (earned / max) * 100 : 0}%` } })),
+            h('div', { class: 'cards' }, g.songs.map((s) => card(s, g.title)))));
+        }
+        wrap.append(levels);
+      }
+      if (loose.length) {
+        if (packs.size) wrap.append(h('h2', { class: 'pack-title' }, 'Your songs'));
+        wrap.append(h('div', { class: 'cards' }, loose.map((s) => card(s, ''))));
+      }
     }
     return wrap;
   }

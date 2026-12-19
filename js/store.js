@@ -160,7 +160,7 @@ export function recordRun(songId, { accuracy, stars, speed = 1, mode = 'play', l
     }
   } else if (!cur.practice || acc > cur.practice.accuracy || (acc === cur.practice.accuracy && speed > cur.practice.speed)) {
     newPracticeBest = true;
-    entry.practice = { accuracy: acc, speed, mode, at };
+    entry.practice = { accuracy: acc, speed, mode, looped: !!looped, at };
   }
   all[songId] = entry;
   writeJSON('progress', all);
@@ -309,6 +309,75 @@ export async function deleteImport(id) {
   const all = readProgress();
   if (all[id]) { delete all[id]; writeJSON('progress', all); }
   if (lastPlayed() === id) removeKey('last');
+}
+
+// ---------- course packs ----------
+// A pack's lessons are ordinary imported songs that carry pack: { id, title, group, groupIndex, index }
+// (js/import/pack.js). Their ids are stable ("my-<pack>-<lesson>"), so a newer copy of the same pack
+// updates the lessons in place and every student's stars stay.
+
+const inPack = (s, packId) => !!s && !!s.pack && s.pack.id === packId;
+
+function dropProgress(ids) {
+  if (!ids.size) return;
+  const all = readProgress();
+  let changed = false;
+  for (const id of ids) if (all[id]) { delete all[id]; changed = true; }
+  if (changed) writeJSON('progress', all);
+  const last = lastPlayed();
+  if (last && ids.has(last)) removeKey('last');
+}
+
+/**
+ * Save every lesson of a course pack. Importing the same pack again replaces it: lessons with the same id
+ * are updated (their progress kept), lessons the new copy no longer has are removed with their progress.
+ * An imported song from elsewhere that happens to use a lesson's id is kept; the lesson gets "-2".
+ * Resolves { saved, removed, songs } (songs = the records as saved, in pack order).
+ */
+export async function savePack(packId, songs) {
+  if (!packId || !Array.isArray(songs) || !songs.length) throw new Error('Nothing to save');
+  const existing = await rawList();
+  const old = existing.filter((s) => inPack(s, packId));
+  const foreign = new Set(existing.filter((s) => !inPack(s, packId)).map((s) => s.id));
+  const now = Date.now();
+  const used = new Set();
+  const recs = songs.map((song, i) => {
+    let id = song.id;
+    for (let n = 2; foreign.has(id) || used.has(id); n++) id = `${String(song.id).slice(0, 95)}-${n}`;
+    used.add(id);
+    // importedAt counts up through the pack, so lessons sort in the teacher's order.
+    return { ...song, id, source: 'import', pack: { ...song.pack, id: packId }, importedAt: now + i };
+  });
+  const stale = new Set(old.map((s) => s.id).filter((id) => !used.has(id)));
+  const b = await resolveBackend();
+  if (b === 'indexeddb') {
+    await idbTx('readwrite', (st) => {
+      for (const rec of recs) st.put(rec);
+      for (const id of stale) st.delete(id);
+    });
+    const ls = lsImports();
+    if (ls.some((s) => used.has(s.id) || stale.has(s.id))) writeJSON('imports', ls.filter((s) => !used.has(s.id) && !stale.has(s.id)));
+  } else {
+    const list = lsImports().filter((s) => !used.has(s.id) && !stale.has(s.id) && !inPack(s, packId));
+    list.push(...recs);
+    if (!writeJSON('imports', list) && b === 'localstorage') {
+      throw new Error('Browser storage is full: delete some imported songs and try again.');
+    }
+  }
+  dropProgress(stale);
+  return { saved: recs.length, removed: stale.size, songs: recs };
+}
+
+/** Remove every lesson of a course pack, and their progress. Resolves how many lessons were removed. */
+export async function deletePack(packId) {
+  const ids = new Set((await rawList()).filter((s) => inPack(s, packId)).map((s) => s.id));
+  if (!ids.size) return 0;
+  const b = await resolveBackend();
+  if (b === 'indexeddb') await idbTx('readwrite', (st) => { for (const id of ids) st.delete(id); });
+  const ls = lsImports();
+  if (ls.some((s) => ids.has(s.id))) writeJSON('imports', ls.filter((s) => !ids.has(s.id)));
+  dropProgress(ids);
+  return ids.size;
 }
 
 /** Test hook: isolate storage under another namespace / force a backend. */

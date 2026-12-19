@@ -179,12 +179,19 @@ export class Transport {
     this._segs = [{ c, s: cue - ciLen, r: this._speed, kind: 'run', jump: true, ci }];
     this._cursor = Math.min(now, c);
     this._loopCount = 0;
-    if (this.ctx.state === 'suspended' && typeof this.ctx.resume === 'function' && !this._isOffline()) {
-      this.ctx.resume().catch(() => {});
-    }
+    this._wake();
     this._startTicker();
     this.tick();
     this._checkState();
+  }
+
+  // An asleep context ('suspended', or Safari's 'interrupted' after a call or Siri) never advances: ask it
+  // to run again. Browsers only allow this inside a tap, so the app also wakes it from its Resume button.
+  _wake() {
+    const st = this.ctx.state;
+    if ((st === 'suspended' || st === 'interrupted') && typeof this.ctx.resume === 'function' && !this._isOffline()) {
+      try { this.ctx.resume()?.catch?.(() => {}); } catch { /* not allowed yet */ }
+    }
   }
 
   pause() {
@@ -207,6 +214,7 @@ export class Transport {
     // Paused during the count-in: start the count-in again rather than coming in mid-count.
     const target = seg.ci && seg.s < seg.ci.end - EPS ? seg.ci.end : seg.s;
     const ciLen = countIn ? this.countInSec : 0;
+    this._wake();
     this._fireDue(now);
     if (ciLen > 0) {
       this._segs.push({ c: now + START_LEAD, s: target - ciLen, r: this._speed, kind: 'run', jump: true,

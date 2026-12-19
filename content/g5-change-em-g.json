@@ -48,7 +48,7 @@
     {"beat": 48, "dur": 4, "name": "Em", "midis": [40, 47, 52, 55, 59, 64], "strum": "down", "positions": [{"string": 6, "fret": 0}, {"string": 5, "fret": 2}, {"string": 4, "fret": 2}, {"string": 3, "fret": 0}, {"string": 2, "fret": 0}, {"string": 1, "fret": 0}]}
   ],
   "text": [
-    {"beat": 0, "text": "Change during the long strum"},
+    {"beat": 0, "text": "Use the long strum to get the next chord ready"},
     {"beat": 16, "text": "Two strums, then change"},
     {"beat": 32, "text": "Every beat. Change fast"}
   ]

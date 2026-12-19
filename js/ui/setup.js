@@ -21,6 +21,13 @@ export function songErrorView(err, { title = 'This song can’t be opened' } = {
 
 export function speedLabel(s) { return `${Math.round(s * 100)} %`; }
 
+/** 'Practised in Wait mode · 81 %', 'Practised at 75 % speed · 81 %': why a practice score earned no stars. */
+export function practiceText(p) {
+  if (!p) return '';
+  const how = p.mode === 'wait' ? ' in Wait mode' : (p.speed != null && p.speed < 0.999 ? ` at ${speedLabel(p.speed)} speed` : (p.looped ? ' on a loop' : ''));
+  return `Practised${how} · ${pct(p.accuracy)} %`;
+}
+
 export async function mount(el, { app, route, alive }) {
   const id = route.id;
   el.append(h('div', { class: 'page loading' }, h('div', { class: 'spinner', 'aria-label': 'Loading' })));
@@ -55,7 +62,7 @@ export async function mount(el, { app, route, alive }) {
   if (prog.best) {
     bestBox.append(starsEl(prog.best.stars), h('span', null, `Best ${pct(prog.best.accuracy)} %`));
   } else if (prog.practice) {
-    bestBox.append(starsEl(0), h('span', null, `Practised: ${pct(prog.practice.accuracy)} % at ${speedLabel(prog.practice.speed)}`));
+    bestBox.append(starsEl(0), h('span', null, practiceText(prog.practice)));
   } else {
     bestBox.append(starsEl(0), h('span', { class: 'muted' }, 'No score yet — stars come from a full run at 100 %'));
   }
@@ -95,7 +102,7 @@ export async function mount(el, { app, route, alive }) {
   const modeHint = h('p', { class: 'hint' });
   const setModeHint = () => {
     modeHint.textContent = setup.mode === 'wait'
-      ? 'The song stops at each note and waits until you play it. Great for learning — no timing score pressure.'
+      ? 'The song stops at each note and waits until you play it. Only the right note counts, not the timing.'
       : 'The song keeps going like a real performance. Timing counts.';
   };
   setModeHint();
@@ -141,11 +148,13 @@ export async function mount(el, { app, route, alive }) {
     h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('label', null, 'Speed'), speedOut),
       speedInput, h('div', { class: 'chips' }, quick)),
     h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('label', null, 'Mode')), mode, modeHint),
+    // Start right after the two choices most runs need, so it is on the first screen of a tablet too
+    h('div', { class: 'start-row' }, startBtn, h('a', { class: 'btn ghost', href: '#/tuner' }, icon('tuner'), 'Tune first')),
+    scoreNoteEl,
+    h('p', { class: 'hint landscape-hint' }, icon('rotate'), 'The play screen works best with your phone sideways.'),
     sections.length ? h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('label', null, 'Loop a section')), loopChips) : null,
     h('div', { class: 'field' }, metro),
-    calib,
-    h('div', { class: 'start-row' }, startBtn, h('a', { class: 'btn ghost', href: '#/tuner' }, icon('tuner'), 'Tune first')),
-    scoreNoteEl);
+    calib);
 
   clear(el).append(h('div', { class: 'page setup' },
     h('a', { class: 'back-link', href: song.source === 'import' ? '#/home' : '#/home' }, icon('back'), 'Library'),
@@ -172,7 +181,8 @@ export async function mount(el, { app, route, alive }) {
     starting = true;
     startBtn.disabled = true;
     try {
-      saveSetup(id, setup);
+      // the metronome is saved only from this song's own switch, so the Settings default still reaches it
+      saveSetup(id, { speed: setup.speed, mode: setup.mode, loop: setup.loop });
       // Start the mic inside this click: browsers (Safari especially) only open audio from a tap.
       const hub = app.audio.sim ? app.audio : await startListening(app, { instrument: song.instrument });
       if (!hub || !alive()) return;

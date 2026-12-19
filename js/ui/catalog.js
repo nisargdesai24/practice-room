@@ -44,6 +44,7 @@ export function normalizeIndex(raw) {
       instrument,
       level: levelNumber(o.level ?? ctx.level, 1),
       levelTitle: o.levelTitle || ctx.levelTitle || '',
+      levelGoal: o.levelGoal || ctx.levelGoal || '',
       courseTitle: ctx.courseTitle || '',
       bpm: Number.isFinite(o.bpm) ? o.bpm : null,
       desc: o.desc || o.description || o.goal || '',
@@ -56,6 +57,7 @@ export function normalizeIndex(raw) {
         ...ctx,
         level: levelNumber(lv.level ?? lv.number ?? lv.id, i + 1),
         levelTitle: lv.title || lv.name || '',
+        levelGoal: lv.goal || '',
         instrument: lv.instrument || ctx.instrument,
       };
       for (const s of asList(lv.songs ?? lv.items ?? lv.lessons ?? lv.ids)) push(s, lctx);
@@ -114,9 +116,10 @@ export function levelsFor(entries, instrument) {
   const map = new Map();
   for (const e of entries) {
     if (e.instrument !== instrument) continue;
-    if (!map.has(e.level)) map.set(e.level, { level: e.level, title: e.levelTitle || '', songs: [] });
+    if (!map.has(e.level)) map.set(e.level, { level: e.level, title: e.levelTitle || '', goal: e.levelGoal || '', songs: [] });
     const lv = map.get(e.level);
     if (!lv.title && e.levelTitle) lv.title = e.levelTitle;
+    if (!lv.goal && e.levelGoal) lv.goal = e.levelGoal;
     lv.songs.push(e);
   }
   return [...map.values()].sort((a, b) => a.level - b.level);
@@ -137,7 +140,11 @@ export async function loadSong(id) {
     let res;
     try { res = await fetch(new URL(`${encodeURIComponent(id)}.json`, CONTENT_BASE), { cache: 'no-cache' }); }
     catch { throw new SongLoadError('Could not reach the song file — is the app still being served?'); }
-    if (res.status === 404) throw new SongLoadError(`Song “${id}” was not found. It may have been removed or renamed.`);
+    if (res.status === 404) {
+      // imported songs live only in this browser (ids start with 'my-'): say so, without the internal id
+      if (String(id).startsWith('my-')) throw new SongLoadError('This imported song is no longer in this browser. It was deleted, or the browser’s data was cleared. Import the file again to play it.');
+      throw new SongLoadError(`Song “${id}” was not found. It may have been removed or renamed.`);
+    }
     if (!res.ok) throw new SongLoadError(`Song “${id}” could not be loaded (HTTP ${res.status}).`);
     try { song = await res.json(); } catch { throw new SongLoadError(`Song “${id}” is not valid JSON.`); }
     song.id = song.id || id;
@@ -183,10 +190,24 @@ export async function nextSongId(id) {
   } catch { /* fall through to imports */ }
   try {
     const list = await listImports();
-    const j = list.findIndex((s) => s.id === id);
-    if (j >= 0) return list[j + 1]?.id || null;
+    const me = list.find((s) => s.id === id);
+    if (me?.pack?.id) {
+      // A course pack lesson: the next lesson in the teacher's order (group by group), never a loose import.
+      const pack = list.filter((s) => s.pack?.id === me.pack.id).sort(packOrder);
+      const j = pack.findIndex((s) => s.id === id);
+      return pack[j + 1]?.id || null;
+    }
+    const loose = list.filter((s) => !s.pack?.id);
+    const j = loose.findIndex((s) => s.id === id);
+    if (j >= 0) return loose[j + 1]?.id || null;
   } catch { /* ignore */ }
   return null;
+}
+
+/** Sort course pack lessons into the teacher's order: group by group, lesson by lesson. */
+export function packOrder(a, b) {
+  return (a.pack?.groupIndex ?? 0) - (b.pack?.groupIndex ?? 0) || (a.pack?.index ?? 0) - (b.pack?.index ?? 0) ||
+    (a.importedAt || 0) - (b.importedAt || 0);
 }
 
 export async function builtinIds() {

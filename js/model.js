@@ -293,6 +293,8 @@ export function buildTargets(song) {
     }
     const t = { id: `n${idxs[0]}`, t: tAt(first.beat), beat: first.beat, dur: Math.max(...idxs.map((i) => notes[i].dur || 0)),
       kind: 'chord', midis: uniqSorted(idxs.map((i) => notes[i].midi)), name: '', noteIdx: idxs.slice() };
+    // each note keeps its own length (hands together: a 1-beat right-hand note over a 4-beat bass), aligned with midis
+    t.durs = t.midis.map((m) => Math.max(0, ...idxs.filter((i) => notes[i].midi === m).map((i) => notes[i].dur || 0)));
     if (idxs.every((i) => notes[i].string != null)) t.positions = idxs.map((i) => ({ string: notes[i].string, fret: notes[i].fret }));
     targets.push(t);
   }

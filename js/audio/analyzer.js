@@ -98,6 +98,8 @@ function median(arr, n) {
 
 // Tunable internals. Values were chosen against tests/audio_*.html (rendered piano and guitar recordings,
 // clean and with room noise); change them only with those tests running.
+export const NO_PEAK_DB = -120;
+
 const DEFAULTS = {
   mpmK: 0.9,             // MPM key-maximum threshold (fraction of the highest key maximum)
   mpmOctaveMargin: 0.04, // octave guard: how far the lobes at the doubled period must stand above the rest
@@ -226,6 +228,7 @@ export class Analyzer {
     this.maxPeaks = 160;
     this.pkF = new Float64Array(this.maxPeaks);
     this.pkW = new Float64Array(this.maxPeaks);
+    this.pkA = new Float64Array(this.maxPeaks);             // peak level, dBFS (for noteLevel)
     this.nPk = 0;
     this.midiLo = this.p.midiLo;
     this.midiHi = this.p.midiHi;
@@ -242,6 +245,7 @@ export class Analyzer {
     this.hT = new Float64Array(this.histCap);
     this.hChroma = new Float32Array(this.histCap * 12);
     this.hSal = new Float32Array(this.histCap * this.nMidi);
+    this.hFund = new Float32Array(this.histCap * this.nMidi); // dBFS of the spectral peak at each note's own pitch
     this.curSal = new Float64Array(this.nMidi);
     this.curChroma = new Float64Array(12);
     this.pcShare = new Float64Array(12);
@@ -645,9 +649,10 @@ export class Analyzer {
     this.hT[pos] = tEnd - this.specN / (2 * this.sampleRate);
     const chromaOut = this.hChroma.subarray(pos * 12, pos * 12 + 12);
     const salOut = this.hSal.subarray(pos * nM, pos * nM + nM);
+    const fundOut = this.hFund.subarray(pos * nM, pos * nM + nM);
     this.hPos = (pos + 1) % this.histCap;
     if (this.hLen < this.histCap) this.hLen++;
-    if (!active) { chromaOut.fill(0); salOut.fill(0); return; }
+    if (!active) { chromaOut.fill(0); salOut.fill(0); fundOut.fill(NO_PEAK_DB); return; }
 
     const N = this.specN, x = this.specX, w = this.specWin, re = this.specRe, im = this.specIm, db = this.specDb;
     this.copyNewest(x, N);
@@ -683,6 +688,7 @@ export class Analyzer {
       if (wt <= 0) continue;
       this.pkF[np] = (k + d) * binHz;
       this.pkW[np] = wt;
+      this.pkA[np] = amp;
       np++;
     }
     this.nPk = np;
@@ -712,6 +718,18 @@ export class Analyzer {
       sal[i] = s / this.salWsum;
     }
     for (let i = 0; i < nM; i++) salOut[i] = Math.min(1, sal[i] * p.salGain);
+
+    // level of the peak at each note's own pitch (its fundamental), for voicing checks: salience alone
+    // cannot tell a played C4 from the 2nd harmonic of a C3, nor a missing G4 from G5 leaking down.
+    const pkA = this.pkA, fTol = Math.pow(2, tolC / 1200);
+    for (let i = 0; i < nM; i++) {
+      const f0 = this.noteHz[i], fLo = f0 / fTol, fHi = f0 * fTol;
+      let lo = 0, hi = np;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (pkF[mid] < fLo) lo = mid + 1; else hi = mid; }
+      let best = NO_PEAK_DB;
+      for (let j = lo; j < np && pkF[j] <= fHi; j++) if (pkA[j] > best) best = pkA[j];
+      fundOut[i] = best;
+    }
 
     // chroma: each peak's weight goes to the pitch classes of the notes that could have produced it, in
     // proportion to how salient each note is. A peak at B4 in an E chord is mostly E3's 3rd harmonic and
@@ -783,4 +801,15 @@ export class Analyzer {
   }
 
   saliences(midis, t0, t1) { return midis.map((m) => this.salience(m, t0, t1)); }
+
+  // Level (dBFS, averaged) of the spectral peak sitting at the note's own pitch over [t0, t1];
+  // NO_PEAK_DB (-120) when there is none. Unlike salience() it gets nothing from other notes' harmonics
+  // above it, though a lower note's harmonic at exactly this pitch still shows (C3's 2nd at C4).
+  noteLevel(midi, t0, t1) {
+    const i = Math.round(midi) - this.midiLo;
+    if (!(i >= 0 && i < this.nMidi)) return NO_PEAK_DB;
+    let s = 0;
+    const n = this.forRange(t0, t1, (idx) => { s += this.hFund[idx * this.nMidi + i]; });
+    return n ? s / n : NO_PEAK_DB;
+  }
 }
