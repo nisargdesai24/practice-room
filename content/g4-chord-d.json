@@ -1,0 +1,47 @@
+{
+  "id": "g4-chord-d",
+  "title": "D chord",
+  "artist": "",
+  "instrument": "guitar",
+  "bpm": 60,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "tuning": [40, 45, 50, 55, 59, 64],
+  "level": 4,
+  "tags": ["guitar", "chords"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Let it ring", "startBeat": 0, "endBeat": 8},
+    {"name": "Every beat", "startBeat": 8, "endBeat": 32}
+  ],
+  "notes": [],
+  "chords": [
+    {"beat": 0, "dur": 4, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 4, "dur": 4, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 8, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 9, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 10, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 11, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 12, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 13, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 14, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 15, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 16, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 17, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 18, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 19, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 20, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 21, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 22, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 23, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 24, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 25, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 26, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 27, "dur": 1, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]},
+    {"beat": 28, "dur": 4, "name": "D", "midis": [50, 57, 62, 66], "strum": "down", "positions": [{"string": 4, "fret": 0}, {"string": 3, "fret": 2}, {"string": 2, "fret": 3}, {"string": 1, "fret": 2}]}
+  ],
+  "text": [
+    {"beat": 0, "text": "D: x x 0 2 3 2. Top four strings only"},
+    {"beat": 8, "text": "Strum down on every click"}
+  ]
+}

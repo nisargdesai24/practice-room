@@ -1,0 +1,50 @@
+{
+  "id": "g3-mary-had-a-little-lamb",
+  "title": "Mary Had a Little Lamb",
+  "artist": "Traditional",
+  "instrument": "guitar",
+  "bpm": 80,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "tuning": [40, 45, 50, 55, 59, 64],
+  "level": 3,
+  "tags": ["guitar", "melody", "public-domain"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Line 1", "startBeat": 0, "endBeat": 16},
+    {"name": "Line 2", "startBeat": 16, "endBeat": 32}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 1, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 2, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 3, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 4, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 5, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 6, "dur": 2, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 8, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 9, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 10, "dur": 2, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 12, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 13, "dur": 1, "midi": 67, "string": 1, "fret": 3, "finger": 3},
+    {"beat": 14, "dur": 2, "midi": 67, "string": 1, "fret": 3, "finger": 3},
+    {"beat": 16, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 17, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 18, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 19, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 20, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 21, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 22, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 23, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 24, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 25, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 26, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 27, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 28, "dur": 4, "midi": 60, "string": 2, "fret": 1, "finger": 1}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "Key of C: E D C on the top two strings"},
+    {"beat": 16, "text": "Second line ends on C"}
+  ]
+}

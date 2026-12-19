@@ -1,0 +1,43 @@
+{
+  "id": "p1-five-finger-waltz",
+  "title": "Five-finger waltz",
+  "artist": "",
+  "instrument": "piano",
+  "bpm": 72,
+  "timeSig": [3, 4],
+  "countInBars": 2,
+  "level": 1,
+  "tags": ["piano", "right-hand", "c-position", "three-four"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Phrase 1", "startBeat": 0, "endBeat": 18},
+    {"name": "Phrase 2", "startBeat": 18, "endBeat": 36}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 2, "midi": 60, "finger": 1},
+    {"beat": 2, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 3, "dur": 2, "midi": 64, "finger": 3},
+    {"beat": 5, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 6, "dur": 3, "midi": 67, "finger": 5},
+    {"beat": 9, "dur": 2, "midi": 67, "finger": 5},
+    {"beat": 11, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 12, "dur": 2, "midi": 64, "finger": 3},
+    {"beat": 14, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 15, "dur": 3, "midi": 60, "finger": 1},
+    {"beat": 18, "dur": 2, "midi": 64, "finger": 3},
+    {"beat": 20, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 21, "dur": 2, "midi": 64, "finger": 3},
+    {"beat": 23, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 24, "dur": 3, "midi": 67, "finger": 5},
+    {"beat": 27, "dur": 2, "midi": 65, "finger": 4},
+    {"beat": 29, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 30, "dur": 2, "midi": 62, "finger": 2},
+    {"beat": 32, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 33, "dur": 3, "midi": 60, "finger": 1}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "Three beats per bar: long, short"},
+    {"beat": 18, "text": "Hold the long notes for full value"}
+  ]
+}

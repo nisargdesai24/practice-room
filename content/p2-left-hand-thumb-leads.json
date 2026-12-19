@@ -1,0 +1,45 @@
+{
+  "id": "p2-left-hand-thumb-leads",
+  "title": "Thumb leads",
+  "artist": "",
+  "instrument": "piano",
+  "bpm": 66,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "level": 2,
+  "tags": ["piano", "left-hand", "c-position"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Phrase 1", "startBeat": 0, "endBeat": 16},
+    {"name": "Phrase 2", "startBeat": 16, "endBeat": 32}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 1, "dur": 1, "midi": 53, "finger": 2},
+    {"beat": 2, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 3, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 4, "dur": 4, "midi": 48, "finger": 5},
+    {"beat": 8, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 9, "dur": 1, "midi": 53, "finger": 2},
+    {"beat": 10, "dur": 2, "midi": 55, "finger": 1},
+    {"beat": 12, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 13, "dur": 1, "midi": 53, "finger": 2},
+    {"beat": 14, "dur": 2, "midi": 52, "finger": 3},
+    {"beat": 16, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 17, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 18, "dur": 1, "midi": 53, "finger": 2},
+    {"beat": 19, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 20, "dur": 2, "midi": 52, "finger": 3},
+    {"beat": 22, "dur": 2, "midi": 48, "finger": 5},
+    {"beat": 24, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 25, "dur": 1, "midi": 53, "finger": 2},
+    {"beat": 26, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 27, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 28, "dur": 4, "midi": 48, "finger": 5}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "Start with the left thumb on G"},
+    {"beat": 16, "text": "Steps and small skips"}
+  ]
+}

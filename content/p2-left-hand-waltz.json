@@ -1,0 +1,53 @@
+{
+  "id": "p2-left-hand-waltz",
+  "title": "Left-hand waltz",
+  "artist": "",
+  "instrument": "piano",
+  "bpm": 72,
+  "timeSig": [3, 4],
+  "countInBars": 2,
+  "level": 2,
+  "tags": ["piano", "left-hand", "c-position", "three-four"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Broken chords", "startBeat": 0, "endBeat": 12},
+    {"name": "Back home", "startBeat": 12, "endBeat": 24},
+    {"name": "Melody", "startBeat": 24, "endBeat": 36}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 1, "midi": 48, "finger": 5},
+    {"beat": 1, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 2, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 3, "dur": 1, "midi": 48, "finger": 5},
+    {"beat": 4, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 5, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 6, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 7, "dur": 1, "midi": 53, "finger": 2},
+    {"beat": 8, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 9, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 10, "dur": 1, "midi": 53, "finger": 2},
+    {"beat": 11, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 12, "dur": 1, "midi": 48, "finger": 5},
+    {"beat": 13, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 14, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 15, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 16, "dur": 1, "midi": 53, "finger": 2},
+    {"beat": 17, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 18, "dur": 1, "midi": 48, "finger": 5},
+    {"beat": 19, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 20, "dur": 1, "midi": 55, "finger": 1},
+    {"beat": 21, "dur": 3, "midi": 48, "finger": 5},
+    {"beat": 24, "dur": 2, "midi": 55, "finger": 1},
+    {"beat": 26, "dur": 1, "midi": 52, "finger": 3},
+    {"beat": 27, "dur": 2, "midi": 53, "finger": 2},
+    {"beat": 29, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 30, "dur": 2, "midi": 52, "finger": 3},
+    {"beat": 32, "dur": 1, "midi": 50, "finger": 4},
+    {"beat": 33, "dur": 3, "midi": 48, "finger": 5}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "Fingers 5 3 1, then 4 2 1"},
+    {"beat": 24, "text": "Now a little tune"}
+  ]
+}

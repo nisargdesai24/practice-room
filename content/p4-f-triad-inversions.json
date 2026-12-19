@@ -1,0 +1,44 @@
+{
+  "id": "p4-f-triad-inversions",
+  "title": "F triad and inversions",
+  "artist": "",
+  "instrument": "piano",
+  "bpm": 60,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "level": 4,
+  "tags": ["piano", "chords", "triads"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Climb", "startBeat": 0, "endBeat": 16},
+    {"name": "Steady quarters", "startBeat": 16, "endBeat": 32}
+  ],
+  "notes": [],
+  "chords": [
+    {"beat": 0, "dur": 2, "name": "F", "midis": [53, 57, 60]},
+    {"beat": 2, "dur": 2, "name": "F/A", "midis": [57, 60, 65]},
+    {"beat": 4, "dur": 2, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 6, "dur": 2, "name": "F", "midis": [65, 69, 72]},
+    {"beat": 8, "dur": 2, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 10, "dur": 2, "name": "F/A", "midis": [57, 60, 65]},
+    {"beat": 12, "dur": 4, "name": "F", "midis": [53, 57, 60]},
+    {"beat": 16, "dur": 1, "name": "F", "midis": [53, 57, 60]},
+    {"beat": 17, "dur": 1, "name": "F/A", "midis": [57, 60, 65]},
+    {"beat": 18, "dur": 1, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 19, "dur": 1, "name": "F", "midis": [65, 69, 72]},
+    {"beat": 20, "dur": 1, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 21, "dur": 1, "name": "F/A", "midis": [57, 60, 65]},
+    {"beat": 22, "dur": 2, "name": "F", "midis": [53, 57, 60]},
+    {"beat": 24, "dur": 1, "name": "F", "midis": [53, 57, 60]},
+    {"beat": 25, "dur": 1, "name": "F/A", "midis": [57, 60, 65]},
+    {"beat": 26, "dur": 1, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 27, "dur": 1, "name": "F", "midis": [65, 69, 72]},
+    {"beat": 28, "dur": 1, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 29, "dur": 1, "name": "F/A", "midis": [57, 60, 65]},
+    {"beat": 30, "dur": 2, "name": "F", "midis": [53, 57, 60]}
+  ],
+  "text": [
+    {"beat": 0, "text": "F chord: root position, then each inversion"},
+    {"beat": 16, "text": "Same keys, one chord per beat"}
+  ]
+}

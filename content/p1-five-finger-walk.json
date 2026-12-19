@@ -1,0 +1,46 @@
+{
+  "id": "p1-five-finger-walk",
+  "title": "Five-finger walk",
+  "artist": "",
+  "instrument": "piano",
+  "bpm": 60,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "level": 1,
+  "tags": ["piano", "right-hand", "c-position"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Up and back", "startBeat": 0, "endBeat": 16},
+    {"name": "Keep walking", "startBeat": 16, "endBeat": 32}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 1, "midi": 60, "finger": 1},
+    {"beat": 1, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 2, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 3, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 4, "dur": 4, "midi": 67, "finger": 5},
+    {"beat": 8, "dur": 1, "midi": 67, "finger": 5},
+    {"beat": 9, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 10, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 11, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 12, "dur": 4, "midi": 60, "finger": 1},
+    {"beat": 16, "dur": 1, "midi": 60, "finger": 1},
+    {"beat": 17, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 18, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 19, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 20, "dur": 1, "midi": 67, "finger": 5},
+    {"beat": 21, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 22, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 23, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 24, "dur": 1, "midi": 60, "finger": 1},
+    {"beat": 25, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 26, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 27, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 28, "dur": 4, "midi": 60, "finger": 1}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "Right thumb on middle C, one finger per key"},
+    {"beat": 16, "text": "Fingers 1 2 3 4 5, then back"}
+  ]
+}

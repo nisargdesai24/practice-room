@@ -1,0 +1,47 @@
+{
+  "id": "p1-steps-and-skips",
+  "title": "Steps and skips",
+  "artist": "",
+  "instrument": "piano",
+  "bpm": 66,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "level": 1,
+  "tags": ["piano", "right-hand", "c-position"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Phrase 1", "startBeat": 0, "endBeat": 16},
+    {"name": "Phrase 2", "startBeat": 16, "endBeat": 32}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 1, "midi": 60, "finger": 1},
+    {"beat": 1, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 2, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 3, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 4, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 5, "dur": 1, "midi": 67, "finger": 5},
+    {"beat": 6, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 7, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 8, "dur": 1, "midi": 60, "finger": 1},
+    {"beat": 9, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 10, "dur": 1, "midi": 67, "finger": 5},
+    {"beat": 11, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 12, "dur": 4, "midi": 60, "finger": 1},
+    {"beat": 16, "dur": 1, "midi": 67, "finger": 5},
+    {"beat": 17, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 18, "dur": 1, "midi": 65, "finger": 4},
+    {"beat": 19, "dur": 1, "midi": 62, "finger": 2},
+    {"beat": 20, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 21, "dur": 1, "midi": 60, "finger": 1},
+    {"beat": 22, "dur": 2, "midi": 62, "finger": 2},
+    {"beat": 24, "dur": 1, "midi": 60, "finger": 1},
+    {"beat": 25, "dur": 1, "midi": 64, "finger": 3},
+    {"beat": 26, "dur": 2, "midi": 67, "finger": 5},
+    {"beat": 28, "dur": 4, "midi": 60, "finger": 1}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "A skip jumps over one key"},
+    {"beat": 16, "text": "Starts from finger 5"}
+  ]
+}

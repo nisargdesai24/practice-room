@@ -1,0 +1,51 @@
+{
+  "id": "g1-all-six",
+  "title": "All six open strings",
+  "artist": "",
+  "instrument": "guitar",
+  "bpm": 70,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "tuning": [40, 45, 50, 55, 59, 64],
+  "level": 1,
+  "tags": ["guitar", "open-strings"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Low to high", "startBeat": 0, "endBeat": 12},
+    {"name": "High to low", "startBeat": 12, "endBeat": 24},
+    {"name": "Quarter notes", "startBeat": 24, "endBeat": 40}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 2, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 2, "dur": 2, "midi": 45, "string": 5, "fret": 0, "finger": null},
+    {"beat": 4, "dur": 2, "midi": 50, "string": 4, "fret": 0, "finger": null},
+    {"beat": 6, "dur": 2, "midi": 55, "string": 3, "fret": 0, "finger": null},
+    {"beat": 8, "dur": 2, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 10, "dur": 2, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 12, "dur": 2, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 14, "dur": 2, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 16, "dur": 2, "midi": 55, "string": 3, "fret": 0, "finger": null},
+    {"beat": 18, "dur": 2, "midi": 50, "string": 4, "fret": 0, "finger": null},
+    {"beat": 20, "dur": 2, "midi": 45, "string": 5, "fret": 0, "finger": null},
+    {"beat": 22, "dur": 2, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 24, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 25, "dur": 1, "midi": 45, "string": 5, "fret": 0, "finger": null},
+    {"beat": 26, "dur": 1, "midi": 50, "string": 4, "fret": 0, "finger": null},
+    {"beat": 27, "dur": 1, "midi": 55, "string": 3, "fret": 0, "finger": null},
+    {"beat": 28, "dur": 1, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 29, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 30, "dur": 1, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 31, "dur": 1, "midi": 55, "string": 3, "fret": 0, "finger": null},
+    {"beat": 32, "dur": 1, "midi": 50, "string": 4, "fret": 0, "finger": null},
+    {"beat": 33, "dur": 1, "midi": 45, "string": 5, "fret": 0, "finger": null},
+    {"beat": 34, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 35, "dur": 1, "midi": 45, "string": 5, "fret": 0, "finger": null},
+    {"beat": 36, "dur": 4, "midi": 40, "string": 6, "fret": 0, "finger": null}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "E A D G B e, thickest to thinnest"},
+    {"beat": 12, "text": "Now back down to low E"},
+    {"beat": 24, "text": "One string per click"}
+  ]
+}

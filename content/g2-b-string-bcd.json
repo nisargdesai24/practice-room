@@ -1,0 +1,43 @@
+{
+  "id": "g2-b-string-bcd",
+  "title": "B string: B C D",
+  "artist": "",
+  "instrument": "guitar",
+  "bpm": 60,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "tuning": [40, 45, 50, 55, 59, 64],
+  "level": 2,
+  "tags": ["guitar", "first-frets"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Half notes", "startBeat": 0, "endBeat": 16},
+    {"name": "Quarter notes", "startBeat": 16, "endBeat": 32}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 2, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 2, "dur": 2, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 4, "dur": 2, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 6, "dur": 2, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 8, "dur": 2, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 10, "dur": 2, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 12, "dur": 4, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 16, "dur": 1, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 17, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 18, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 19, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 20, "dur": 1, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 21, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 22, "dur": 2, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 24, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 25, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 26, "dur": 1, "midi": 59, "string": 2, "fret": 0, "finger": null},
+    {"beat": 27, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 28, "dur": 4, "midi": 59, "string": 2, "fret": 0, "finger": null}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "C: fret 1, finger 1. D: fret 3, finger 3"},
+    {"beat": 16, "text": "Press just behind the fret"}
+  ]
+}

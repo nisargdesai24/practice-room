@@ -1,0 +1,46 @@
+{
+  "id": "g2-c-to-g",
+  "title": "C D E F G",
+  "artist": "",
+  "instrument": "guitar",
+  "bpm": 66,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "tuning": [40, 45, 50, 55, 59, 64],
+  "level": 2,
+  "tags": ["guitar", "first-frets"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Up and down", "startBeat": 0, "endBeat": 16},
+    {"name": "Skips", "startBeat": 16, "endBeat": 32}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 1, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 2, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 3, "dur": 1, "midi": 65, "string": 1, "fret": 1, "finger": 1},
+    {"beat": 4, "dur": 4, "midi": 67, "string": 1, "fret": 3, "finger": 3},
+    {"beat": 8, "dur": 1, "midi": 67, "string": 1, "fret": 3, "finger": 3},
+    {"beat": 9, "dur": 1, "midi": 65, "string": 1, "fret": 1, "finger": 1},
+    {"beat": 10, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 11, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 12, "dur": 4, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 16, "dur": 1, "midi": 60, "string": 2, "fret": 1, "finger": 1},
+    {"beat": 17, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 18, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 19, "dur": 1, "midi": 65, "string": 1, "fret": 1, "finger": 1},
+    {"beat": 20, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 21, "dur": 1, "midi": 65, "string": 1, "fret": 1, "finger": 1},
+    {"beat": 22, "dur": 2, "midi": 67, "string": 1, "fret": 3, "finger": 3},
+    {"beat": 24, "dur": 1, "midi": 67, "string": 1, "fret": 3, "finger": 3},
+    {"beat": 25, "dur": 1, "midi": 64, "string": 1, "fret": 0, "finger": null},
+    {"beat": 26, "dur": 1, "midi": 65, "string": 1, "fret": 1, "finger": 1},
+    {"beat": 27, "dur": 1, "midi": 62, "string": 2, "fret": 3, "finger": 3},
+    {"beat": 28, "dur": 4, "midi": 60, "string": 2, "fret": 1, "finger": 1}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "C and D on the B string, E F G on high e"},
+    {"beat": 16, "text": "Now some skips"}
+  ]
+}

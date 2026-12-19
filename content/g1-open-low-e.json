@@ -1,0 +1,42 @@
+{
+  "id": "g1-open-low-e",
+  "title": "Open low E string",
+  "artist": "",
+  "instrument": "guitar",
+  "bpm": 60,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "tuning": [40, 45, 50, 55, 59, 64],
+  "level": 1,
+  "tags": ["guitar", "open-strings"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Long notes", "startBeat": 0, "endBeat": 16},
+    {"name": "Quarter notes", "startBeat": 16, "endBeat": 32}
+  ],
+  "notes": [
+    {"beat": 0, "dur": 4, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 4, "dur": 4, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 8, "dur": 2, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 10, "dur": 2, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 12, "dur": 2, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 14, "dur": 2, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 16, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 17, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 18, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 19, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 20, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 21, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 22, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 23, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 24, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 25, "dur": 1, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 26, "dur": 2, "midi": 40, "string": 6, "fret": 0, "finger": null},
+    {"beat": 28, "dur": 4, "midi": 40, "string": 6, "fret": 0, "finger": null}
+  ],
+  "chords": [],
+  "text": [
+    {"beat": 0, "text": "Low E: the thickest string. Let it ring"},
+    {"beat": 16, "text": "One pick on every click"}
+  ]
+}

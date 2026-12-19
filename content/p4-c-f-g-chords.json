@@ -1,0 +1,40 @@
+{
+  "id": "p4-c-f-g-chords",
+  "title": "C, F and G chords",
+  "artist": "",
+  "instrument": "piano",
+  "bpm": 72,
+  "timeSig": [4, 4],
+  "countInBars": 1,
+  "level": 4,
+  "tags": ["piano", "chords", "triads"],
+  "source": "builtin",
+  "sections": [
+    {"name": "Whole notes", "startBeat": 0, "endBeat": 32},
+    {"name": "Half notes", "startBeat": 32, "endBeat": 48}
+  ],
+  "notes": [],
+  "chords": [
+    {"beat": 0, "dur": 4, "name": "C", "midis": [60, 64, 67]},
+    {"beat": 4, "dur": 4, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 8, "dur": 4, "name": "C", "midis": [60, 64, 67]},
+    {"beat": 12, "dur": 4, "name": "G/B", "midis": [59, 62, 67]},
+    {"beat": 16, "dur": 4, "name": "C", "midis": [60, 64, 67]},
+    {"beat": 20, "dur": 4, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 24, "dur": 4, "name": "G/B", "midis": [59, 62, 67]},
+    {"beat": 28, "dur": 4, "name": "C", "midis": [60, 64, 67]},
+    {"beat": 32, "dur": 2, "name": "C", "midis": [60, 64, 67]},
+    {"beat": 34, "dur": 2, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 36, "dur": 2, "name": "C", "midis": [60, 64, 67]},
+    {"beat": 38, "dur": 2, "name": "G/B", "midis": [59, 62, 67]},
+    {"beat": 40, "dur": 2, "name": "C", "midis": [60, 64, 67]},
+    {"beat": 42, "dur": 2, "name": "F/C", "midis": [60, 65, 69]},
+    {"beat": 44, "dur": 2, "name": "G/B", "midis": [59, 62, 67]},
+    {"beat": 46, "dur": 2, "name": "C", "midis": [60, 64, 67]}
+  ],
+  "text": [
+    {"beat": 0, "text": "Thumb stays on C for C and F"},
+    {"beat": 12, "text": "G: thumb slides down to B"},
+    {"beat": 32, "text": "Twice as fast now"}
+  ]
+}
