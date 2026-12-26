@@ -33,7 +33,11 @@ export async function mount(el, { app, route, alive }) {
   el.append(h('div', { class: 'page loading' }, h('div', { class: 'spinner', 'aria-label': 'Loading' })));
   let song;
   try {
-    if (id.startsWith('lesson.')) {      const { openExercise } = await import('./lesson-link.js');      id = await openExercise(route, alive);      if (!alive()) return;    } else if (id.startsWith('link.')) {
+    if (id === 'shared' && route.query.has('lesson')) {
+      const { openTeacherLink } = await import('./teacher.js');
+      id = await openTeacherLink(route, alive);
+      if (!alive()) return;
+    } else if (id.startsWith('lesson.')) {      const { openExercise } = await import('./lesson-link.js');      id = await openExercise(route, alive);      if (!alive()) return;    } else if (id.startsWith('link.')) {
       const { openLesson } = await import('./lesson-link.js');
       id = await openLesson(route, alive);
       if (!alive()) return;
