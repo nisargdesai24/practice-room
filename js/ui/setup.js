@@ -1,7 +1,7 @@
 // Song setup: what the song is, and how to practise it (speed, mode, loop, metronome) before Start.
 
 import { h, icon, starsEl, pct, fmtTime, segmented, toggle, clear } from './dom.js';
-import { getSettings, getProgress, getSetup, saveSetup } from '../store.js';
+import { getSettings, listImports, getProgress, getSetup, saveSetup } from '../store.js';
 import { loadSong } from './catalog.js';
 import { buildTargets, songLengthBeats, beatToSec } from '../model.js';
 import { createHighway } from './highway.js';
@@ -29,10 +29,17 @@ export function practiceText(p) {
 }
 
 export async function mount(el, { app, route, alive }) {
-  const id = route.id;
+  let id = route.id;
   el.append(h('div', { class: 'page loading' }, h('div', { class: 'spinner', 'aria-label': 'Loading' })));
   let song;
-  try { song = await loadSong(id); } catch (e) { if (alive()) clear(el).append(songErrorView(e)); return; }
+  try {
+    if (id.startsWith('lesson.')) {      const { openExercise } = await import('./lesson-link.js');      id = await openExercise(route, alive);      if (!alive()) return;    } else if (id.startsWith('link.')) {
+      const { openLesson } = await import('./lesson-link.js');
+      id = await openLesson(route, alive);
+      if (!alive()) return;
+    }
+    song = await loadSong(id);
+  } catch (e) { if (alive()) clear(el).append(songErrorView(e)); return; }
   if (!alive()) return;
 
   let targets = [];
@@ -41,6 +48,21 @@ export async function mount(el, { app, route, alive }) {
   try { lenBeats = songLengthBeats(song); } catch { lenBeats = 0; }
   const lenSec = (() => { try { return beatToSec(song, lenBeats, 1); } catch { return lenBeats * 60 / song.bpm; } })();
 
+  let picker = null;
+  if (song.pack && song.source === 'import') {
+    const siblings = (await listImports()).filter(s => s.pack?.id === song.pack.id).reverse();
+    if (!alive()) return;
+    if (siblings.length > 1) {
+      const groups = new Map();
+      for (const s of siblings) {
+        const group = s.pack.group || song.pack.title;
+        if (!groups.has(group)) groups.set(group, h('optgroup', { label: group }));
+        groups.get(group).append(h('option', { value: s.id }, s.title));
+      }
+      picker = h('select', { class: 'select', 'aria-label': 'Choose lesson', value: id,
+        onchange: e => app.navigate('song', e.target.value) }, [...groups.values()]);
+    }
+  }
   const setup = getSetup(id);
   const settings = getSettings();
   const prog = getProgress(id);
@@ -158,6 +180,7 @@ export async function mount(el, { app, route, alive }) {
 
   clear(el).append(h('div', { class: 'page setup' },
     h('a', { class: 'back-link', href: song.source === 'import' ? '#/home' : '#/home' }, icon('back'), 'Library'),
+    picker && h('div', { class: 'chips', style: {marginBottom:'14px'} }, picker),
     h('div', { class: 'setup-grid' }, info, opts)));
   setSpeed(setup.speed);
   updateStats();
