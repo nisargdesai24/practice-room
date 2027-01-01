@@ -25,6 +25,8 @@ export class PracticeSession {
     this.hub = hub;
     this.settings = settings;
     this.mode = setup.mode === 'wait' ? 'wait' : 'play';
+    this.beginnerAssist = setup.beginnerAssist !== false &&
+      this.allTargets.length > 0 && this.allTargets.every(t => t.kind !== 'chord' && t.midis?.length === 1);
     this.speed = setup.speed || 1;
     this.loop = setup.loop ? { startBeat: setup.loop.startBeat, endBeat: setup.loop.endBeat } : null;
     this.metronome = setup.metronome !== false;
@@ -133,6 +135,8 @@ export class PracticeSession {
       mode: this.mode,
       octaveLenient: !!this.settings.octaveLenient,
       pitchTolCents: 50,
+      ...(this.beginnerAssist ? { earlyAccept: 2, requireStableEarlyPitch: true,
+        windows: { perfect: 0.06, good: 0.12, ok: 0.24 } } : {}),
       speed: this.speed,
       // wait mode: the player sets the pace, so only right or wrong counts
       waitGrading: 'pitch',
