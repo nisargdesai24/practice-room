@@ -126,9 +126,15 @@ export async function mount(el, { app, route, alive }) {
   }
 
   const modeHint = h('p', { class: 'hint' });
+  const singleNote = targets.length > 0 && targets.every(t => t.kind !== 'chord' && t.midis?.length === 1);
+  const assist = toggle(setup.beginnerAssist, (v) => {
+    setup.beginnerAssist = v;
+    saveSetup(id, { beginnerAssist: v });
+  }, { label: 'Beginner Assist', hint: 'Single-note exercises react sooner and show early or late without marking a correct note wrong.' });
   const setModeHint = () => {
+    assist.hidden = !singleNote;
     modeHint.textContent = setup.mode === 'wait'
-      ? 'The song stops at each note and waits until you play it. Only the right note counts, not the timing.'
+      ? 'The song stops at each note and waits until you play it. The right note advances the exercise; timing feedback doesn’t block you.'
       : 'The song keeps going like a real performance. Timing counts.';
   };
   setModeHint();
@@ -173,7 +179,7 @@ export async function mount(el, { app, route, alive }) {
   const opts = h('div', { class: 'setup-opts card' },
     h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('label', null, 'Speed'), speedOut),
       speedInput, h('div', { class: 'chips' }, quick)),
-    h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('label', null, 'Mode')), mode, modeHint),
+    h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('label', null, 'Mode')), mode, modeHint, assist),
     // Start right after the two choices most runs need, so it is on the first screen of a tablet too
     h('div', { class: 'start-row' }, startBtn, h('a', { class: 'btn ghost', href: '#/tuner' }, icon('tuner'), 'Tune first')),
     scoreNoteEl,
