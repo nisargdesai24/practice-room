@@ -66,12 +66,13 @@ export async function mount(el, { app, route, alive }) {
       $.finish,
       $.speedBtn,
       h('button', { class: 'tool-btn', type: 'button', 'aria-label': 'Restart', onclick: () => restart() }, icon('restart')),
-      h('div', { class: 'pt-input', title: 'Input level and the note we hear' }, $.meter.el, $.note)));
+      h('div', { class: 'pt-input', title: 'Input level and the note we hear' }, $.meter.el, $.note, $.timing)));
 
   const canvas = h('canvas', { class: 'stage-canvas', 'aria-label': isPiano ? 'Falling notes onto a piano keyboard' : 'Guitar tab highway' });
   $.countin = h('div', { class: 'countin', 'aria-live': 'assertive' });
   $.listen = h('div', { class: 'listen-pill', hidden: true }, h('span', { class: 'dots' }, h('i'), h('i'), h('i')), 'Listening…');
   $.wait = h('div', { class: 'wait-pill', hidden: true });
+  $.timing = h('span', { class: 'pt-loop', hidden: true });
   $.pass = h('div', { class: 'pass-pill', hidden: true, role: 'status' });
   let passTimer = null;
   $.caption = h('div', { class: 'caption', hidden: true });
@@ -100,6 +101,12 @@ export async function mount(el, { app, route, alive }) {
   function wireSession(s) {
     s.on('judge', (j) => {
       rend.judge(j.targetId, j.result, { offsetMs: j.offsetMs });
+      if (s.beginnerAssist && j.result !== 'miss' && Number.isFinite(j.offsetMs)) {
+        const ms = j.offsetMs;
+        const timing = Math.abs(ms) <= 60 ? 'On time' : ms < -170 ? 'Very early' : ms > 170 ? 'Very late' : ms < 0 ? 'Early' : 'Late';
+        $.timing.textContent = `Right note · ${timing}`;
+        $.timing.hidden = false;
+      }
       if (j.result !== 'miss' && s.stats.streak > 0 && s.stats.streak % 10 === 0) streakFlash(s.stats.streak);
     });
     s.on('pass', ({ passes }) => {
@@ -245,6 +252,7 @@ export async function mount(el, { app, route, alive }) {
   }
 
   async function restart() {
+    $.timing.hidden = true;
     clearTimeout(resumeTimer);
     paused = false;
     hideOverlay();
