@@ -186,6 +186,7 @@ export class Scorer {
     this.detectionLag = Math.max(0, num(o.detectionLag, 0.12));
     this.chordWait = Math.max(0, num(o.chordWait, 0.25));
     this.earlyAccept = Math.max(0, Math.round(num(o.earlyAccept, 3)));
+    this.requireStableEarlyPitch = o.requireStableEarlyPitch === true;
     this.pitchChangeOnsets = o.pitchChangeOnsets !== false;
     this.waitWrongPenalty = o.waitWrongPenalty !== false;
     // wait mode grading: 'timing' (default: grade on how long after the note fell due it came) or 'pitch'
@@ -474,7 +475,11 @@ export class Scorer {
     const ps = o.pitches.filter((p) => p.rt < o.windowEnd - EPS);
     if (ps.length < this.earlyAccept) return;
     const med = median(ps.map((p) => p.midi));
-    if (this._candidates(o.songT).some((s) => s.target.kind === 'note' && this._pitchOk(med, s.target.midis[0]))) this._finalize(o);
+    if (this._candidates(o.songT).some((s) => {
+      if (s.target.kind !== 'note') return false;
+      const midi = s.target.midis[0];
+      return this._pitchOk(med, midi) && (!this.requireStableEarlyPitch || ps.every(p => this._pitchOk(p.midi, midi)));
+    })) this._finalize(o);
   }
 
   // A run of steady pitch frames. A new steady pitch with no attack near it (legato, hammer-on, a soft
