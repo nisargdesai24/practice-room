@@ -117,13 +117,14 @@ export function getProgress(songId) {
   };
 }
 
-export const DEFAULT_SETUP = Object.freeze({ speed: 1, mode: 'play', loop: null, metronome: null });
+export const DEFAULT_SETUP = Object.freeze({ speed: 1, mode: 'play', loop: null, metronome: null, beginnerAssist: true });
 
 export function getSetup(songId) {
   const s = readProgress()[songId]?.setup || {};
   return {
     speed: clamp(num(s.speed, 1), 0.25, 1.5),
     mode: s.mode === 'wait' ? 'wait' : 'play',
+    beginnerAssist: s.beginnerAssist !== false,
     loop: s.loop && Number.isFinite(s.loop.startBeat) && Number.isFinite(s.loop.endBeat) && s.loop.endBeat > s.loop.startBeat
       ? { startBeat: s.loop.startBeat, endBeat: s.loop.endBeat, name: String(s.loop.name ?? '') }
       : null,
